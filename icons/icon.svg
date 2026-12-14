@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF8F2"/>
+      <stop offset="100%" stop-color="#F2E7DA"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D47967"/>
+      <stop offset="100%" stop-color="#B95A48"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="72" y="72" width="368" height="368" rx="44" fill="#FFFDF9" stroke="#DFD2C3" stroke-width="4"/>
+  <!-- 3x3 subtle ceramic tiles -->
+  <g fill="#F7EFE5">
+    <rect x="96" y="96" width="98" height="98" rx="18"/>
+    <rect x="207" y="96" width="98" height="98" rx="18"/>
+    <rect x="318" y="96" width="98" height="98" rx="18"/>
+    <rect x="96" y="207" width="98" height="98" rx="18"/>
+    <rect x="318" y="207" width="98" height="98" rx="18"/>
+    <rect x="96" y="318" width="98" height="98" rx="18"/>
+    <rect x="207" y="318" width="98" height="98" rx="18"/>
+    <rect x="318" y="318" width="98" height="98" rx="18"/>
+  </g>
+  <!-- Center accent tile -->
+  <rect x="207" y="207" width="98" height="98" rx="20" fill="url(#accent)"/>
+  <!-- Numbers & character motif -->
+  <text x="145" y="160" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="46" font-weight="700" fill="#3B312B">3</text>
+  <text x="367" y="160" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="46" font-weight="700" fill="#8C7A6B">9</text>
+  <text x="256" y="274" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="52" font-weight="700" fill="#FFFDF9">小</text>
+  <text x="145" y="382" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="46" font-weight="700" fill="#8C7A6B">7</text>
+  <text x="367" y="382" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="46" font-weight="700" fill="#3B312B">1</text>
+</svg>
