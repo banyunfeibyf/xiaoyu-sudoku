@@ -1,0 +1,48 @@
+.gitignore
+  h_ae1ad7dcc0e82b 1-4
+css/style.css
+  h_ae1ad7dcc0e82b 1-1291
+icons/icon.svg
+  h_ae1ad7dcc0e82b 1-33
+index.html
+  h_ae1ad7dcc0e82b 1-27
+manifest.json
+  h_ae1ad7dcc0e82b 1-30
+src/engine/generator.js
+  h_ae1ad7dcc0e82b 1-378
+src/engine/logicSolver.js
+  h_ae1ad7dcc0e82b 1-692
+src/engine/prng.js
+  h_ae1ad7dcc0e82b 1-47
+src/engine/solver.js
+  h_ae1ad7dcc0e82b 1-332
+src/main.js
+  h_ae1ad7dcc0e82b 1-951
+src/state/store.js
+  h_ae1ad7dcc0e82b 1-308
+src/state/syncCode.js
+  h_ae1ad7dcc0e82b 1-91
+src/ui/boardRenderer.js
+  h_ae1ad7dcc0e82b 1-240
+src/ui/confetti.js
+  h_ae1ad7dcc0e82b 1-83
+src/ui/sound.js
+  h_ae1ad7dcc0e82b 1-74
+src/ui/views.js
+  h_ae1ad7dcc0e82b 1-624
+sw.js
+  h_ae1ad7dcc0e82b 1-68
+tests/engine.test.mjs
+  h_ae1ad7dcc0e82b 1-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "cf1be5db735405800412e44a152692f2c2980985",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
