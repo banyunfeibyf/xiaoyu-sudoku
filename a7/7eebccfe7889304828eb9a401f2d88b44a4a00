@@ -1,0 +1,24 @@
+css/style.css
+  h_ae1ad7dcc0e82b 892-900
+src/main.js
+  h_ae1ad7dcc0e82b 182-183,193,200-204,245-254,269-280,300,371-381,440,443-446,617-619,669-677,732,738-775,791-796,953-958,1002-1007
+src/ui/boardRenderer.js
+  h_ae1ad7dcc0e82b 208-213
+src/ui/views.js
+  h_ae1ad7dcc0e82b 137-139,399-427,442-443,647-648,651,653-661
+sw.js
+  h_ae1ad7dcc0e82b 1,37-38,44,46-47,50-51,54-55
+tests/e2e.mjs
+  h_ae1ad7dcc0e82b 1-380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "a77eebccfe7889304828eb9a401f2d88b44a4a00",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
