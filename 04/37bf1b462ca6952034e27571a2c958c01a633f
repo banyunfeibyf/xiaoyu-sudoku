@@ -1,0 +1,14 @@
+tests/e2e.mjs
+  h_ae1ad7dcc0e82b 64-70,125,127-128,201,369,385,429,451
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0437bf1b462ca6952034e27571a2c958c01a633f",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
