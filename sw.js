@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xiaoyu-sudoku-v2';
+const CACHE_NAME = 'xiaoyu-sudoku-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -34,24 +34,31 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first for all same-origin GET requests so deployed fixes reach phones immediately,
-// with seamless offline cache fallback.
+async function networkFirstWithTimeout(request, cacheKey, timeoutMs = 3500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(request, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res && res.status === 200) {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
+    }
+    return res;
+  } catch {
+    clearTimeout(timer);
+    const cached = await caches.match(cacheKey);
+    if (cached) return cached;
+    return fetch(request);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   const isNav = event.request.mode === 'navigate' || event.request.destination === 'document';
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          const cacheKey = isNav ? './index.html' : event.request;
-          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(isNav ? './index.html' : event.request))
-  );
+  const cacheKey = isNav ? './index.html' : event.request;
+  event.respondWith(networkFirstWithTimeout(event.request, cacheKey));
 });

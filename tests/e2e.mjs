@@ -189,10 +189,18 @@ try {
   await page.click('.modal-backdrop', { position: { x: 10, y: 10 } });
   assert.ok(await page.isVisible('.modal-sheet [data-action="revive-undo"]'), 'Locked Game Over modal must stay open on backdrop click');
 
+  // P1 #2: Reloading at 3/3 failed state must preserve 3/3 & re-open recovery modal on Resume
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-action="resume-game"]');
+  await page.click('[data-action="resume-game"]');
+  await page.waitForSelector('.modal-sheet [data-action="revive-undo"]');
+  assert.ok((await page.textContent('#metric-mistakes')).includes('3/3'), 'Reload at 3/3 must preserve 3/3');
+
   // Revive via Undo -> 2/3, board accepts correct digit immediately
   await page.click('.modal-sheet [data-action="revive-undo"]');
   await page.waitForSelector('.modal-sheet [data-action="revive-undo"]', { state: 'detached' });
   assert.ok((await page.textContent('#metric-mistakes')).includes('2/3'));
+  await page.click(`.sudoku-cell[data-idx="${row0EmptyIdx}"]`);
   await page.click(`.num-key[data-digit="${g1.solution[row0EmptyIdx]}"]`);
   const fixedVal = await page.$eval(`.sudoku-cell[data-idx="${row0EmptyIdx}"] .cell-value`, (el) => el.textContent.trim());
   assert.equal(fixedVal, String(g1.solution[row0EmptyIdx]), 'Should accept correct digit after revive-undo');
@@ -208,12 +216,30 @@ try {
   const mText = await page.textContent('#metric-mistakes');
   assert.ok(mText.includes('3') && !mText.includes('/3'), `Expected unlimited mistakes label, got: ${mText}`);
 
-  // 4th mistake does NOT lock board; overwriting with correct digit succeeds
+  // 4th mistake does NOT lock board; P1 #4 auto-fill-notes with wrong cell preserves true candidate in peer; overwriting succeeds
   const wrong2b = ((wrong2) % 9) + 1 === g1.solution[row0Empty2] ? ((wrong2 + 1) % 9) + 1 : (wrong2 % 9) + 1;
   await page.click(`.num-key[data-digit="${wrong2b}"]`);
-  assert.equal(await page.locator('[data-action="revive-undo"]').count(), 0, 'Unlimited mode must not trigger Game Over');
+  assert.equal(await page.locator('.modal-sheet [data-action="revive-undo"]').count(), 0, 'Unlimited mode must not trigger Game Over');
+
+  // Find another empty peer in the same row whose true solution IS wrong2b, run auto-fill-notes, assert note includes wrong2b
+  const r2 = Math.floor(row0Empty2 / 9);
+  const peerWithTrueVal = Array.from({ length: 9 }, (_, c) => r2 * 9 + c).find(
+    (idx) => idx !== row0Empty2 && g1.puzzle[idx] === 0 && g1.solution[idx] === wrong2b
+  );
+  if (peerWithTrueVal !== undefined) {
+    await page.click('[data-action="open-more-tools"]');
+    await page.waitForSelector('[data-action="auto-fill-notes"]');
+    await page.click('[data-action="auto-fill-notes"]');
+    const keptNote = await page.$eval(
+      `.sudoku-cell[data-idx="${peerWithTrueVal}"] .note-digit[data-digit="${wrong2b}"]`,
+      (el) => el.textContent.trim()
+    );
+    assert.equal(keptNote, String(wrong2b), 'auto-fill-notes must NOT let wrong cell wipe true candidate');
+    await page.click(`.sudoku-cell[data-idx="${row0Empty2}"]`);
+  }
+
   await page.click(`.num-key[data-digit="${g1.solution[row0Empty2]}"]`);
-  console.log('✓ Suite 2: Row mistake visuals, tap-to-clear, notes replace, revive-undo & revive-unlimited verified');
+  console.log('✓ Suite 2: Row mistake visuals, reload-at-3/3, auto-fill-notes safety, tap-to-clear, notes replace, revive-undo & revive-unlimited verified');
 
   // 3. Fast Mode Safety (must not overwrite given/valid cell)
   await page.click('[data-action="toggle-fast"]');
@@ -232,7 +258,19 @@ try {
   await solveCurrentBoardViaUi();
   await snap('03-victory');
   assert.ok((await page.textContent('.modal-sheet')).includes('第 3001 关 通关'));
-  await page.click('[data-action="next-level"]');
+
+  // P2 #1: Dismiss victory modal & confirm Undo/Erase cannot corrupt solved board
+  await page.click('.modal-backdrop', { position: { x: 10, y: 10 } });
+  await page.click('[data-action="undo"]');
+  await page.click('[data-action="erase"]');
+  const emptyAfterWin = await page.evaluate(
+    () => Array.from(document.querySelectorAll('.sudoku-cell .cell-value')).filter((el) => !el.textContent.trim()).length
+  );
+  assert.equal(emptyAfterWin, 0, 'Post-victory undo/erase must not clear solved cells');
+  await page.click('.game-topbar [data-action="back-home"]');
+  await page.waitForSelector('.home-view');
+  assert.ok((await page.textContent('.mode-level-title')).includes('第 3002 关'));
+  await page.click('[data-action="start-level"]');
   await page.waitForSelector('.game-view');
   assert.ok((await page.textContent('.game-title-sub')).includes('第 3002 关'));
 
@@ -269,16 +307,18 @@ try {
   await page.waitForSelector('.home-view');
   assert.ok((await page.textContent('.mode-level-title')).includes('第 2 关'));
 
-  // Daily Challenge full playthrough
+  // Daily Challenge full playthrough + Daily CTA goes to calendar
   await page.click('[data-action="open-calendar"]');
   await page.waitForSelector('.cal-day.is-today');
   await page.click('.cal-day.is-today');
   await page.waitForSelector('.game-view');
   await solveCurrentBoardViaUi();
-  await page.click('.modal-sheet [data-action="back-home"]');
-  await page.waitForSelector('.home-view');
+  assert.ok((await page.textContent('.modal-sheet [data-action="open-calendar-after-win"]')).includes('日历'));
+  await page.click('.modal-sheet [data-action="open-calendar-after-win"]');
+  await page.waitForSelector('.cal-day.is-today.is-done');
+  await page.click('[data-action="close-modal"]');
   assert.ok((await page.textContent('.daily-card')).includes('今日已打卡 ✓'));
-  console.log('✓ Suite 4: Full playthroughs to Victory (Classic, Killer, Diagonal, Daily) verified');
+  console.log('✓ Suite 4: Full playthroughs to Victory (Classic, Killer, Diagonal, Daily) + post-win guard verified');
 
   // 5. Controls, Reload Persistence, Variant+Diff Sync, Couple PK, Themes, Sync Code & Desktop
   // Variant+diff sync: Classic master -> switch to Killer -> button shows 专家
@@ -369,10 +409,97 @@ try {
   await page.click('[data-action="start-level"]');
   await page.waitForSelector('.game-view');
   await assertNoOverflow('desktop-1280x800');
+  console.log('✓ Suite 5: Controls, reload persistence, Couple PK, themes, sync code & desktop verified');
+
+  // 6. P1 #1/#3 & P2 #2/#5 Regressions: Smart Hint non-looping (qa-classic-expert-4), PIN sync protection, URL whitelist, 360x640 Killer
+  await page.setViewportSize({ width: 390, height: 844 });
+  const hintUrl = new URL(baseUrl);
+  hintUrl.searchParams.set('mode', 'classic');
+  hintUrl.searchParams.set('diff', 'expert');
+  hintUrl.searchParams.set('seed', 'qa-classic-expert-4');
+  hintUrl.searchParams.set('from', 'QA');
+  await page.goto(hintUrl.toString(), { waitUntil: 'networkidle' });
+  await page.waitForSelector('.game-view');
+  const countFilled = () =>
+    page.evaluate(
+      () => Array.from(document.querySelectorAll('.sudoku-cell .cell-value')).filter((e) => e.textContent.trim()).length
+    );
+  let prevFilled = await countFilled();
+  for (let step = 0; step < 6; step++) {
+    await page.click('[data-action="smart-hint"]');
+    await page.waitForSelector('.info-banner.is-hint');
+    await page.click('[data-action="apply-hint"]');
+    const nowFilled = await countFilled();
+    assert.equal(nowFilled, prevFilled + 1, `Smart hint step ${step + 1} must advance board (no elimination loop)`);
+    prevFilled = nowFilled;
+  }
+
+  // Malicious URL params safely ignored
+  const badUrl = new URL(baseUrl);
+  badUrl.searchParams.set('mode', '__proto__');
+  badUrl.searchParams.set('diff', 'invalid');
+  badUrl.searchParams.set('seed', 'bad');
+  badUrl.searchParams.set('time', '-100');
+  await page.goto(badUrl.toString(), { waitUntil: 'networkidle' });
+  await page.waitForSelector('.home-view');
+  assert.equal((await page.textContent('.home-view')).includes('[object Object]'), false);
+
+  // PIN-protected Sync Code bypass rejection
+  await page.click('[data-action="open-settings"]');
+  await page.waitForSelector('[data-action="switch-account"]');
+  await page.click('[data-action="switch-account"]');
+  await page.waitForSelector('.login-view');
+  await page.fill('#login-name', 'PIN测试员');
+  await page.fill('#login-pin', '1234');
+  await page.click('#login-form button[type="submit"]');
+  await page.waitForSelector('.home-view');
+  await page.click('[data-action="open-settings"]');
+  await page.waitForSelector('#sync-export-box');
+  const pinCode = await page.$eval('#sync-export-box', (el) => el.value);
+  // Decode, clear pinHash, re-compute checksum in browser via import test? Actually test same code without PIN vs wrong PIN?
+  // Wait: pinCode has pinHash matching existing account. Let's test importing a fresh account's code vs forged code is already covered in unit tests,
+  // and here test entering a forged payload with pinHash:null created via syncCode helper in browser context!
+  const forgedCode = await page.evaluate(async () => {
+    const mod = await import('./src/state/syncCode.js');
+    return mod.encodeSyncCode({ name: 'PIN测试员', pinHash: null, levels: { classic: 888, killer: 1, diagonal: 1 } });
+  });
+  await page.click('[data-action="open-import-sync"]');
+  await page.waitForSelector('#sync-import-box');
+  await page.fill('#sync-import-box', forgedCode);
+  await page.click('[data-action="confirm-import-sync"]');
+  await page.waitForSelector('#sync-import-pin');
+  await page.fill('#sync-import-pin', '0000');
+  await page.click('[data-action="confirm-import-sync"]');
+  assert.ok((await page.textContent('.error-text')).includes('口令'), 'Wrong PIN on sync import must fail');
+  await page.fill('#sync-import-pin', '1234');
+  await page.click('[data-action="confirm-import-sync"]');
+  await page.waitForSelector('.home-view');
+  assert.ok((await page.textContent('.mode-level-title')).includes('第 888 关'), 'Valid PIN merge succeeds');
+  assert.ok(pinCode.startsWith('XY1-'));
+
+  // 360x640 compact viewport Killer anchor notes visual check
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.click('[data-action="select-variant"][data-variant="killer"]');
+  await page.click('[data-action="select-diff"][data-diff="easy"]');
+  await page.click('[data-action="start-level"]');
+  await page.waitForSelector('.game-view');
+  const anchorEmptyIdx = await page.evaluate(() => {
+    const el = document.querySelector('.sudoku-cell.has-cage-sum:not(.is-given)');
+    return el ? el.dataset.idx : null;
+  });
+  if (anchorEmptyIdx !== null) {
+    await page.click(`.sudoku-cell[data-idx="${anchorEmptyIdx}"]`);
+    await page.click('[data-action="toggle-notes"]');
+    for (const d of ['1', '3', '7', '8', '9']) {
+      await page.click(`.num-key[data-digit="${d}"]`);
+    }
+  }
+  await assertNoOverflow('killer-360x640');
+  await snap('04-killer-360x640');
 
   assert.equal(consoleErrors.length, 0, `Console errors: ${JSON.stringify(consoleErrors)}`);
   assert.equal(pageErrors.length, 0, `Page errors: ${JSON.stringify(pageErrors)}`);
-  console.log('✓ Suite 5: Controls, reload persistence, Couple PK, themes, sync code & desktop verified');
+  console.log('✓ Suite 6: Smart Hint non-looping, malicious URL, PIN sync guard & 360x640 Killer verified');
   console.log('ALL E2E SUITES PASSED WITH 0 ERRORS!');
 } finally {
   await browser.close();

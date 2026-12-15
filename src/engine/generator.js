@@ -119,7 +119,7 @@ function digClassicOrDiagonal(solution, variant, difficulty, rng) {
     } else {
       // Try single-cell removal if pair failed and we still want deeper clues
       for (let k = 0; k < pair.length; k++) puzzle[pair[k]] = backup[k];
-      if (pair.length === 2 && (difficulty === 'expert' || difficulty === 'master')) {
+      if (pair.length === 2 && (difficulty === 'hard' || difficulty === 'expert' || difficulty === 'master')) {
         for (const idx of pair) {
           if (givens <= targetGivens) break;
           const prev = puzzle[idx];
@@ -131,6 +131,25 @@ function digClassicOrDiagonal(solution, variant, difficulty, rng) {
             puzzle[idx] = prev;
           }
         }
+      }
+    }
+  }
+
+  // Extra asymmetric pass for master so it reliably reaches 21-24 givens
+  if (difficulty === 'master' && givens > targetGivens) {
+    const remCells = shuffle(
+      Array.from({ length: 81 }, (_, i) => i).filter((i) => puzzle[i] !== 0),
+      rng
+    );
+    for (const idx of remCells) {
+      if (givens <= targetGivens) break;
+      const prev = puzzle[idx];
+      puzzle[idx] = 0;
+      const res = countSolutions(puzzle, { variant, maxNodes: 80000 }, 2);
+      if (!res.aborted && res.count === 1) {
+        givens -= 1;
+      } else {
+        puzzle[idx] = prev;
       }
     }
   }
@@ -295,15 +314,27 @@ export function generatePuzzle({ variant = 'classic', difficulty = 'medium', see
   const effectiveSeed = seed !== undefined ? String(seed) : `${variant}-${difficulty}-${Date.now()}`;
   const rng = createPRNG(effectiveSeed);
 
-  // For hard/expert/master classic, generate up to 2 candidates and pick the higher logic-tier one
-  const candidatesToTry =
-    variant === 'classic' && (difficulty === 'hard' || difficulty === 'expert' || difficulty === 'master')
-      ? 2
-      : 1;
+  // Bounded deterministic rejection sampling so difficulty labels reflect real logic depth
+  let candidatesToTry = 1;
+  let timeCapMs = 200;
+  if (variant === 'classic') {
+    if (difficulty === 'hard') {
+      candidatesToTry = 10;
+      timeCapMs = 260;
+    } else if (difficulty === 'expert') {
+      candidatesToTry = 14;
+      timeCapMs = 340;
+    } else if (difficulty === 'master') {
+      candidatesToTry = 18;
+      timeCapMs = 420;
+    }
+  }
 
+  const startMs = Date.now();
   let chosen = null;
 
   for (let t = 0; t < candidatesToTry; t++) {
+    if (t > 0 && Date.now() - startMs >= timeCapMs) break;
     const subRng = t === 0 ? rng : createPRNG(`${effectiveSeed}#${t}`);
     const solution = generateFullGrid(variant, subRng);
 
@@ -335,11 +366,17 @@ export function generatePuzzle({ variant = 'classic', difficulty = 'medium', see
       },
     };
 
-    if (!chosen || candidate.meta.maxTier > chosen.meta.maxTier) {
+    if (!chosen) {
       chosen = candidate;
+    } else {
+      const candScore = (candidate.meta.solvedByLogic ? 0 : 10) + candidate.meta.maxTier * 100 - candidate.meta.givens;
+      const bestScore = (chosen.meta.solvedByLogic ? 0 : 10) + chosen.meta.maxTier * 100 - chosen.meta.givens;
+      if (candScore > bestScore) chosen = candidate;
     }
+
     if (difficulty === 'hard' && chosen.meta.maxTier >= 2) break;
-    if ((difficulty === 'expert' || difficulty === 'master') && chosen.meta.maxTier >= 3) break;
+    if (difficulty === 'expert' && chosen.meta.maxTier >= 3) break;
+    if (difficulty === 'master' && (chosen.meta.maxTier >= 4 || !chosen.meta.solvedByLogic) && chosen.meta.givens <= 25) break;
   }
 
   return chosen;

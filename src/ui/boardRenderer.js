@@ -7,7 +7,7 @@ import { findConflicts } from '../engine/solver.js';
 
 function buildCageSvgPaths(cages) {
   if (!cages || cages.length === 0) return '';
-  const inset = 6.5;
+  const inset = 4.2;
   const parts = [];
 
   for (const cage of cages) {

@@ -648,18 +648,57 @@ export function getSmartHint(boardInput, solution, options = {}) {
     }
   }
 
-  const variant = options.variant || 'classic';
   const cands = computeCandidates(board, options);
-  const firstStep = findNextLogicalStep(board, options, cands);
 
-  if (firstStep && firstStep.value > 0) {
-    return firstStep;
+  // Intersect with player's existing pencil marks only if the true solution stays preserved
+  if (Array.isArray(options.userNotes)) {
+    for (let i = 0; i < 81; i++) {
+      if (board[i] !== 0) continue;
+      const noteArr = options.userNotes[i];
+      if (!Array.isArray(noteArr) || noteArr.length === 0) continue;
+      let noteMask = 0;
+      for (const d of noteArr) {
+        if (d >= 1 && d <= 9) noteMask |= 1 << d;
+      }
+      const intersected = cands[i] & noteMask;
+      if (intersected && (!solution || (intersected & (1 << solution[i])))) {
+        cands[i] = intersected;
+      }
+    }
   }
 
-  // If firstStep is an elimination (e.g. Locked Candidates / Naked Pair / X-Wing),
-  // return it directly so the user sees the genuine technique, plus attach a preview.
-  if (firstStep && firstStep.eliminations.length > 0) {
-    return firstStep;
+  // Run bounded deduction loop until we unlock a concrete placement (prevents infinite loops on eliminations)
+  let firstElim = null;
+  for (let iter = 0; iter < 40; iter++) {
+    const step = findNextLogicalStep(board, options, cands);
+    if (!step) break;
+
+    if (step.value > 0) {
+      if (firstElim) {
+        return {
+          ...step,
+          tier: Math.max(step.tier, firstElim.tier),
+          evidenceCells: Array.from(new Set([...(firstElim.evidenceCells || []), ...(step.evidenceCells || [])])),
+          explanationZh: `先经由「${firstElim.titleZh}」缩减候选后，${step.explanationZh}`,
+        };
+      }
+      return step;
+    }
+
+    if (step.eliminations && step.eliminations.length > 0) {
+      if (!firstElim) firstElim = step;
+      let changed = false;
+      for (const e of step.eliminations) {
+        const bit = 1 << e.digit;
+        if (cands[e.cell] & bit) {
+          cands[e.cell] &= ~bit;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    } else {
+      break;
+    }
   }
 
   // Fallback for extreme Master boards beyond Skyscraper: find minimum-candidate empty cell

@@ -360,6 +360,35 @@ export function renderContextBanner({ game }) {
     `;
   }
 
+  if (game.isFailed) {
+    return `
+      <div class="info-banner" style="border-color:var(--error);background:var(--error-bg);">
+        <span style="color:var(--error);font-weight:600;">失误已达 3 次</span>
+        <div class="hint-actions">
+          <button type="button" class="mini-btn" data-action="revive-undo">撤销继续</button>
+          <button type="button" class="mini-btn ghost" data-action="revive-unlimited">无限试错</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (game.selectedCell !== null) {
+    const selVal = game.board[game.selectedCell];
+    const isWrongSelected =
+      game.puzzle[game.selectedCell] === 0 &&
+      selVal !== 0 &&
+      game.solution &&
+      selVal !== game.solution[game.selectedCell];
+    if (isWrongSelected) {
+      return `
+        <div class="info-banner" style="border-color:rgba(201,74,74,0.35);background:var(--error-bg);">
+          <span style="color:var(--error);font-size:11.5px;font-weight:600;">数字有冲突：点新数字可直接覆盖，或再点 ${selVal} 擦除</span>
+          <button type="button" class="mini-btn ghost" data-action="erase">擦除</button>
+        </div>
+      `;
+    }
+  }
+
   if (game.variant === 'killer' && game.selectedCell !== null && game.cages) {
     const cage = game.cages.find((c) => c.cells.includes(game.selectedCell));
     if (cage) {
@@ -394,35 +423,6 @@ export function renderContextBanner({ game }) {
         <button type="button" class="mini-btn ghost" data-action="share-pk">${ICONS.share} 转发</button>
       </div>
     `;
-  }
-
-  if (game.isFailed) {
-    return `
-      <div class="info-banner" style="border-color:var(--error);background:var(--error-bg);">
-        <span style="color:var(--error);font-weight:600;">失误已达 3 次</span>
-        <div class="hint-actions">
-          <button type="button" class="mini-btn" data-action="revive-undo">撤销继续</button>
-          <button type="button" class="mini-btn ghost" data-action="revive-unlimited">无限试错</button>
-        </div>
-      </div>
-    `;
-  }
-
-  if (game.selectedCell !== null) {
-    const selVal = game.board[game.selectedCell];
-    const isWrongSelected =
-      game.puzzle[game.selectedCell] === 0 &&
-      selVal !== 0 &&
-      game.solution &&
-      selVal !== game.solution[game.selectedCell];
-    if (isWrongSelected) {
-      return `
-        <div class="info-banner" style="border-color:rgba(201,74,74,0.35);background:var(--error-bg);">
-          <span style="color:var(--error);font-size:11.5px;font-weight:600;">数字有冲突：点新数字可直接覆盖，或再点 ${selVal} 擦除</span>
-          <button type="button" class="mini-btn ghost" data-action="erase">擦除</button>
-        </div>
-      `;
-    }
   }
 
   return `
@@ -528,14 +528,22 @@ export function renderSettingsModal(account, syncCode) {
   `);
 }
 
-export function renderImportSyncModal(errorMsg = '') {
+export function renderImportSyncModal(errorMsg = '', needPin = false, prevCode = '') {
   return renderModal(`
     <div class="modal-header">
       <h2 class="modal-title">导入进度同步码</h2>
       <button type="button" class="icon-btn" data-action="close-modal">${ICONS.close}</button>
     </div>
     <p class="text-muted" style="margin:0;">粘贴此前导出的 <code>XY1-...</code> 同步码，即可恢复关卡数、每日打卡和统计。</p>
-    <textarea id="sync-import-box" class="sync-textarea" placeholder="在此粘贴 XY1- 开头的同步码..."></textarea>
+    <textarea id="sync-import-box" class="sync-textarea" placeholder="在此粘贴 XY1- 开头的同步码...">${escHtml(prevCode)}</textarea>
+    ${
+      needPin
+        ? `<div>
+            <label class="field-label" for="sync-import-pin">原账号口令（覆盖受口令保护的同名档案需验证）</label>
+            <input id="sync-import-pin" class="text-input" type="password" inputmode="numeric" maxlength="12" placeholder="请输入原口令" />
+          </div>`
+        : ''
+    }
     ${errorMsg ? `<div class="error-text">${escHtml(errorMsg)}</div>` : ''}
     <button type="button" class="btn-primary" data-action="confirm-import-sync">校验并恢复进度</button>
   `);
@@ -639,7 +647,11 @@ export function renderVictoryModal({ game, victoryMeta }) {
       <button type="button" class="btn-secondary" style="flex:1;" data-action="share-pk">${ICONS.share} 挑战 TA</button>
       <button type="button" class="btn-secondary" style="flex:1;" data-action="back-home">返回首页</button>
     </div>
-    <button type="button" class="btn-primary" data-action="next-level">继续下一关</button>
+    ${
+      game.dailyDate
+        ? `<button type="button" class="btn-primary" data-action="open-calendar-after-win">查看每日挑战日历</button>`
+        : `<button type="button" class="btn-primary" data-action="next-level">继续下一关</button>`
+    }
   `);
 }
 

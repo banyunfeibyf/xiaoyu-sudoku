@@ -4,7 +4,7 @@
 
 import { generatePuzzle, VARIANT_INFO } from './engine/generator.js';
 import { computeCandidates, getSmartHint } from './engine/logicSolver.js';
-import { BOX_UNITS, COL_UNITS, ROW_UNITS, getPeers, maskToDigits, verifySolvedBoard } from './engine/solver.js';
+import { BOX_UNITS, COL_UNITS, DIAG_ANTI, DIAG_MAIN, ROW_UNITS, getPeers, maskToDigits, verifySolvedBoard } from './engine/solver.js';
 import {
   clearActiveGame,
   createOrLoginAccount,
@@ -59,11 +59,18 @@ function parseChallengeFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const mode = params.get('mode');
   const seed = params.get('seed');
-  if (!mode || !seed) return null;
-  const diff = params.get('diff') || 'medium';
-  const from = params.get('from') || '好友';
-  const time = params.get('time') ? Number(params.get('time')) : null;
-  return { variant: mode, difficulty: diff, seed, from, time };
+  const VALID_MODES = ['classic', 'killer', 'diagonal'];
+  const VALID_DIFFS = ['easy', 'medium', 'hard', 'expert', 'master'];
+  if (!mode || !seed || !VALID_MODES.includes(mode)) return null;
+  let diff = VALID_DIFFS.includes(params.get('diff')) ? params.get('diff') : 'medium';
+  if (mode !== 'classic' && diff === 'master') diff = 'expert';
+  const cleanSeed = String(seed).trim().slice(0, 64);
+  if (!cleanSeed) return null;
+  const from = String(params.get('from') || '好友').trim().slice(0, 16) || '好友';
+  const rawTime = params.get('time');
+  const parsedTime = rawTime !== null ? Number(rawTime) : NaN;
+  const time = Number.isFinite(parsedTime) && parsedTime > 0 && parsedTime <= 86400 ? Math.floor(parsedTime) : null;
+  return { variant: mode, difficulty: diff, seed: cleanSeed, from, time };
 }
 
 function clearChallengeUrlParams() {
@@ -100,7 +107,14 @@ function stopTimer() {
 function startTimer() {
   stopTimer();
   state.timerHandle = setInterval(() => {
-    if (!state.game || state.view !== 'game' || state.game.isPaused || state.game.isCompleted || state.game.isFailed) {
+    if (
+      document.hidden ||
+      !state.game ||
+      state.view !== 'game' ||
+      state.game.isPaused ||
+      state.game.isCompleted ||
+      state.game.isFailed
+    ) {
       return;
     }
     state.game.elapsedSec += 1;
@@ -113,7 +127,7 @@ function startTimer() {
 }
 
 function persistCurrentGame() {
-  if (!state.account || !state.game || state.game.isCompleted || state.game.isFailed) return;
+  if (!state.account || !state.game || state.game.isCompleted) return;
   const g = state.game;
   state.account = saveActiveGame(state.account.id, {
     variant: g.variant,
@@ -179,10 +193,30 @@ function createNewGame({ variant, difficulty, seed, levelNum, dailyDate = null, 
 function resumeSavedGame() {
   const saved = state.account?.activeGame;
   if (!saved) return;
+  const isValid =
+    Array.isArray(saved.board) &&
+    saved.board.length === 81 &&
+    Array.isArray(saved.puzzle) &&
+    saved.puzzle.length === 81 &&
+    Array.isArray(saved.solution) &&
+    saved.solution.length === 81 &&
+    ['classic', 'killer', 'diagonal'].includes(saved.variant);
+  if (!isValid) {
+    state.account = clearActiveGame(state.account.id);
+    showToast('检测到异常存档，已自动清理');
+    render();
+    return;
+  }
+  const safeNotes =
+    Array.isArray(saved.notes) && saved.notes.length === 81
+      ? saved.notes.map((n) => (Array.isArray(n) ? n : []))
+      : Array.from({ length: 81 }, () => []);
   const isLockedFail =
     state.account?.mistakeLimitEnabled !== false && (saved.mistakes || 0) >= 3;
   state.game = {
     ...saved,
+    notes: safeNotes,
+    undoStack: Array.isArray(saved.undoStack) ? saved.undoStack : [],
     selectedCell: saved.board.findIndex((v) => v === 0),
     notesMode: false,
     fastMode: false,
@@ -219,6 +253,14 @@ function checkUnitCompletions(idx) {
   const c = idx % 9;
   const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
   const units = [ROW_UNITS[r], COL_UNITS[c], BOX_UNITS[b]];
+  if (g.variant === 'diagonal') {
+    if (r === c) units.push(DIAG_MAIN);
+    if (r + c === 8) units.push(DIAG_ANTI);
+  }
+  if (g.variant === 'killer' && g.cages) {
+    const cage = g.cages.find((cg) => cg.cells.includes(idx));
+    if (cage) units.push(cage.cells);
+  }
   const completed = new Set();
 
   for (const unit of units) {
@@ -697,13 +739,14 @@ function handleAction(action, target) {
 
     case 'confirm-import-sync': {
       const raw = document.getElementById('sync-import-box')?.value || '';
+      const verifyPin = document.getElementById('sync-import-pin')?.value || '';
       try {
-        state.account = importAccountFromSyncCode(raw);
+        state.account = importAccountFromSyncCode(raw, { verifyPin });
         closeModal();
         showToast(`已恢复「${state.account.name}」的全部进度`);
         afterLoginSuccess();
       } catch (err) {
-        openModal(renderImportSyncModal(err.message));
+        openModal(renderImportSyncModal(err.message, err.code === 'PIN_REQUIRED', raw));
       }
       break;
     }
@@ -774,7 +817,7 @@ function handleAction(action, target) {
     }
 
     case 'toggle-pause': {
-      if (!state.game) return;
+      if (!state.game || state.game.isCompleted || state.game.isFailed) return;
       state.game.isPaused = !state.game.isPaused;
       refreshGameUi();
       break;
@@ -788,7 +831,7 @@ function handleAction(action, target) {
 
     case 'undo': {
       const g = state.game;
-      if (!g || g.isPaused) return;
+      if (!g || g.isPaused || g.isCompleted) return;
       if (g.isFailed) {
         handleAction('revive-undo', target);
         return;
@@ -806,7 +849,7 @@ function handleAction(action, target) {
 
     case 'erase': {
       const g = state.game;
-      if (!g || g.isPaused || g.selectedCell === null) return;
+      if (!g || g.isPaused || g.isCompleted || g.isFailed || g.selectedCell === null) return;
       const idx = g.selectedCell;
       if (g.puzzle[idx] !== 0) return;
       if (g.board[idx] === 0 && g.notes[idx].length === 0) return;
@@ -821,14 +864,14 @@ function handleAction(action, target) {
     }
 
     case 'toggle-notes': {
-      if (!state.game) return;
+      if (!state.game || state.game.isCompleted || state.game.isFailed) return;
       state.game.notesMode = !state.game.notesMode;
       refreshGameUi();
       break;
     }
 
     case 'toggle-fast': {
-      if (!state.game) return;
+      if (!state.game || state.game.isCompleted || state.game.isFailed) return;
       state.game.fastMode = !state.game.fastMode;
       if (!state.game.fastMode) state.game.activeDigit = 0;
       refreshGameUi();
@@ -837,10 +880,11 @@ function handleAction(action, target) {
 
     case 'smart-hint': {
       const g = state.game;
-      if (!g || g.isPaused || g.isCompleted) return;
+      if (!g || g.isPaused || g.isCompleted || g.isFailed) return;
       const hint = getSmartHint(g.board, g.solution, {
         variant: g.variant,
         cages: g.cages,
+        userNotes: g.notes,
       });
       if (!hint) {
         showToast('当前盘面已全部完成');
@@ -857,7 +901,7 @@ function handleAction(action, target) {
     case 'apply-hint': {
       const g = state.game;
       const h = g?.hint;
-      if (!h) return;
+      if (!h || g.isCompleted || g.isFailed) return;
       if (h.technique === 'mistake_alert') {
         pushUndoSnapshot();
         g.board[h.targetCell] = 0;
@@ -876,14 +920,10 @@ function handleAction(action, target) {
       }
       if (h.eliminations && h.eliminations.length > 0) {
         pushUndoSnapshot();
-        const cands = computeCandidates(g.board, { variant: g.variant, cages: g.cages });
-        for (let i = 0; i < 81; i++) {
-          if (g.board[i] === 0 && g.notes[i].length === 0) {
-            g.notes[i] = maskToDigits(cands[i]);
-          }
-        }
         for (const e of h.eliminations) {
-          g.notes[e.cell] = g.notes[e.cell].filter((d) => d !== e.digit);
+          if (g.notes[e.cell] && g.notes[e.cell].length > 0) {
+            g.notes[e.cell] = g.notes[e.cell].filter((d) => d !== e.digit);
+          }
         }
         g.hint = null;
         sound.note();
@@ -916,9 +956,17 @@ function handleAction(action, target) {
 
     case 'auto-fill-notes': {
       const g = state.game;
-      if (!g) return;
+      if (!g || g.isCompleted || g.isFailed) return;
       pushUndoSnapshot();
-      const cands = computeCandidates(g.board, { variant: g.variant, cages: g.cages });
+      let ignoredWrong = false;
+      const cleanBoard = g.board.map((v, i) => {
+        if (g.puzzle[i] === 0 && v !== 0 && g.solution && v !== g.solution[i]) {
+          ignoredWrong = true;
+          return 0;
+        }
+        return v;
+      });
+      const cands = computeCandidates(cleanBoard, { variant: g.variant, cages: g.cages });
       for (let i = 0; i < 81; i++) {
         if (g.board[i] === 0) {
           g.notes[i] = maskToDigits(cands[i]);
@@ -928,7 +976,7 @@ function handleAction(action, target) {
       sound.note();
       persistCurrentGame();
       refreshGameUi();
-      showToast('已生成全部合法候选数');
+      showToast(ignoredWrong ? '已生成全部合法候选数（已排除错格干扰）' : '已生成全部合法候选数');
       break;
     }
 
@@ -968,6 +1016,14 @@ function handleAction(action, target) {
       break;
     }
 
+    case 'open-calendar-after-win': {
+      closeModal();
+      state.view = 'home';
+      render();
+      openModal(renderCalendarModal(state.account));
+      break;
+    }
+
     case 'next-level': {
       const g = state.game;
       if (!g) return;
@@ -999,11 +1055,17 @@ document.addEventListener('change', (e) => {
   const val = Boolean(e.target.checked);
   state.account = updateAccount(state.account.id, { [settingKey]: val });
   sound.setEnabled(state.account.soundEnabled !== false);
-  if (settingKey === 'mistakeLimitEnabled' && !val && state.game?.isFailed) {
-    state.game.isFailed = false;
-    closeModal();
-    persistCurrentGame();
-    startTimer();
+  if (settingKey === 'mistakeLimitEnabled' && state.game) {
+    if (!val && state.game.isFailed) {
+      state.game.isFailed = false;
+      closeModal();
+      persistCurrentGame();
+      startTimer();
+    } else if (val && state.game.mistakes >= 3) {
+      state.game.mistakes = 2;
+      persistCurrentGame();
+      showToast('已开启 3 次失误上限（当前余 1 次机会）');
+    }
   }
   if (state.view === 'game') refreshGameUi();
 });

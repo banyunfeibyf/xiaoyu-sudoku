@@ -7,6 +7,81 @@ import { decodeSyncCode, encodeSyncCode } from './syncCode.js';
 
 const ACCOUNTS_KEY = 'xiaoyu_sudoku_accounts_v1';
 const ACTIVE_ID_KEY = 'xiaoyu_sudoku_active_v1';
+const VALID_THEMES = new Set(['ivory', 'blush', 'celadon', 'midnight']);
+
+function isPlainObj(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function toSafeInt(v, fallback = 1, min = 1, max = 999999) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(n)));
+}
+
+function sanitizeLevels(rawLevels) {
+  const src = isPlainObj(rawLevels) ? rawLevels : {};
+  return {
+    classic: toSafeInt(src.classic, 1),
+    killer: toSafeInt(src.killer, 1),
+    diagonal: toSafeInt(src.diagonal, 1),
+  };
+}
+
+function sanitizeDailyCompleted(rawDaily) {
+  if (!isPlainObj(rawDaily)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(rawDaily)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !isPlainObj(v)) continue;
+    out[k] = {
+      timeSec: toSafeInt(v.timeSec, 0, 0, 86400),
+      mistakes: toSafeInt(v.mistakes, 0, 0, 999),
+      hintsUsed: toSafeInt(v.hintsUsed, 0, 0, 999),
+    };
+  }
+  return out;
+}
+
+function sanitizeStats(rawStats) {
+  if (!isPlainObj(rawStats)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(rawStats)) {
+    if (!/^(classic|killer|diagonal):(easy|medium|hard|expert|master)$/.test(k) || !isPlainObj(v)) continue;
+    out[k] = {
+      played: toSafeInt(v.played, 0, 0, 999999),
+      won: toSafeInt(v.won, 0, 0, 999999),
+      bestTimeSec: v.bestTimeSec === null || v.bestTimeSec === undefined ? null : toSafeInt(v.bestTimeSec, 0, 0, 86400),
+      totalTimeSec: toSafeInt(v.totalTimeSec, 0, 0, 99999999),
+      currentStreak: toSafeInt(v.currentStreak, 0, 0, 999999),
+      bestStreak: toSafeInt(v.bestStreak, 0, 0, 999999),
+      zeroMistakeWins: toSafeInt(v.zeroMistakeWins, 0, 0, 999999),
+    };
+  }
+  return out;
+}
+
+function sanitizeAccount(raw) {
+  if (!isPlainObj(raw) || typeof raw.id !== 'string' || typeof raw.name !== 'string') return null;
+  const cleanName = raw.name.trim().slice(0, 16);
+  if (!cleanName) return null;
+  return {
+    id: raw.id,
+    name: cleanName,
+    pinHash: typeof raw.pinHash === 'string' && raw.pinHash ? raw.pinHash : null,
+    theme: VALID_THEMES.has(raw.theme) ? raw.theme : 'ivory',
+    soundEnabled: raw.soundEnabled !== false,
+    mistakeLimitEnabled: raw.mistakeLimitEnabled !== false,
+    autoRemoveNotes: raw.autoRemoveNotes !== false,
+    highlightSameDigits: raw.highlightSameDigits !== false,
+    honorStart3000: Boolean(raw.honorStart3000),
+    levels: sanitizeLevels(raw.levels),
+    dailyCompleted: sanitizeDailyCompleted(raw.dailyCompleted),
+    stats: sanitizeStats(raw.stats),
+    activeGame: isPlainObj(raw.activeGame) ? raw.activeGame : null,
+    createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
+    updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now(),
+  };
+}
 
 const memoryFallback = new Map();
 function getStorage() {
@@ -55,7 +130,13 @@ function loadAccountsMap() {
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!isPlainObj(parsed)) return {};
+    const clean = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      const acc = sanitizeAccount(v);
+      if (acc) clean[k] = acc;
+    }
+    return clean;
   } catch {
     return {};
   }
@@ -90,6 +171,9 @@ export function createOrLoginAccount({ name, pin = '', honorStart3000 }) {
   if (existing) {
     if (existing.pinHash && existing.pinHash !== hashPin(pin)) {
       throw new Error('口令密码不正确');
+    }
+    if (!existing.pinHash && String(pin || '').trim()) {
+      existing.pinHash = hashPin(pin);
     }
     existing.updatedAt = Date.now();
     map[existing.id] = existing;
@@ -179,13 +263,13 @@ export function recordVictory(accountId, { variant, difficulty, elapsedSec, mist
       zeroMistakeWins: prev.zeroMistakeWins + (mistakes === 0 ? 1 : 0),
     };
 
-    const nextLevels = { ...acc.levels };
-    const currentLevel = nextLevels[variant] || 1;
-    if (isLevelProgression) {
+    const nextLevels = sanitizeLevels(acc.levels);
+    const currentLevel = Object.prototype.hasOwnProperty.call(nextLevels, variant) ? nextLevels[variant] : 1;
+    if (isLevelProgression && Object.prototype.hasOwnProperty.call(nextLevels, variant)) {
       nextLevels[variant] = currentLevel + 1;
     }
 
-    const nextDaily = { ...acc.dailyCompleted };
+    const nextDaily = sanitizeDailyCompleted(acc.dailyCompleted);
     if (dailyDate) {
       const prevDaily = nextDaily[dailyDate];
       if (!prevDaily || elapsedSec < prevDaily.timeSec) {
@@ -193,7 +277,7 @@ export function recordVictory(accountId, { variant, difficulty, elapsedSec, mist
       }
     }
 
-    const nextStats = { ...acc.stats, [key]: nextStat };
+    const nextStats = { ...sanitizeStats(acc.stats), [key]: nextStat };
     const totalWins = Object.values(nextStats).reduce((s, item) => s + (item.won || 0), 0);
     metaOut = {
       isNewBest,
@@ -241,7 +325,9 @@ export function recordLoss(accountId, { variant, difficulty }) {
 }
 
 export function getDisplayLevel(account, variant, rawLevel) {
-  const lvl = rawLevel || (account?.levels?.[variant] || 1);
+  const levels = account?.levels;
+  const hasLvl = levels && Object.prototype.hasOwnProperty.call(levels, variant);
+  const lvl = rawLevel || (hasLvl ? levels[variant] : 1);
   if (variant === 'classic' && account?.honorStart3000) {
     return 3000 + lvl;
   }
@@ -272,32 +358,49 @@ export function exportAccountSyncCode(account) {
   return encodeSyncCode(account);
 }
 
-export function importAccountFromSyncCode(codeStr) {
+export function importAccountFromSyncCode(codeStr, { verifyPin = '' } = {}) {
   const data = decodeSyncCode(codeStr);
+  const cleanName = String(data.name || '').trim().slice(0, 16);
+  if (!cleanName) throw new Error('同步码中昵称无效');
+
   const map = loadAccountsMap();
   const existing = Object.values(map).find(
-    (a) => a.name.toLowerCase() === data.name.trim().toLowerCase()
+    (a) => a.name.toLowerCase() === cleanName.toLowerCase()
   );
 
-  const id = existing
-    ? existing.id
+  let targetExisting = existing;
+  if (existing && existing.pinHash) {
+    const pinOk =
+      (typeof data.pinHash === 'string' && data.pinHash === existing.pinHash) ||
+      (String(verifyPin || '').trim() && hashPin(verifyPin) === existing.pinHash);
+    if (!pinOk) {
+      const err = new Error('本地已存在受口令保护的同名账号，请输入该账号原口令以确认覆盖');
+      err.code = 'PIN_REQUIRED';
+      throw err;
+    }
+  }
+
+  const id = targetExisting
+    ? targetExisting.id
     : `acc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 
   const restored = {
     id,
-    name: data.name.trim(),
-    pinHash: data.pinHash || null,
-    theme: data.theme || 'ivory',
+    name: cleanName,
+    pinHash:
+      targetExisting?.pinHash ||
+      (typeof data.pinHash === 'string' && data.pinHash ? data.pinHash : null),
+    theme: VALID_THEMES.has(data.theme) ? data.theme : 'ivory',
     soundEnabled: data.soundEnabled !== false,
     mistakeLimitEnabled: data.mistakeLimitEnabled !== false,
     autoRemoveNotes: data.autoRemoveNotes !== false,
     highlightSameDigits: data.highlightSameDigits !== false,
     honorStart3000: Boolean(data.honorStart3000),
-    levels: data.levels || { classic: 1, killer: 1, diagonal: 1 },
-    dailyCompleted: data.dailyCompleted || {},
-    stats: data.stats || {},
-    activeGame: existing?.activeGame || null,
-    createdAt: existing?.createdAt || Date.now(),
+    levels: sanitizeLevels(data.levels),
+    dailyCompleted: sanitizeDailyCompleted(data.dailyCompleted),
+    stats: sanitizeStats(data.stats),
+    activeGame: targetExisting?.activeGame || null,
+    createdAt: targetExisting?.createdAt || Date.now(),
     updatedAt: Date.now(),
   };
 

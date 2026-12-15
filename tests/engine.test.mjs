@@ -6,7 +6,12 @@ import { countSolutions, verifySolvedBoard } from '../src/engine/solver.js';
 import { computeCandidates, findNextLogicalStep, getSmartHint } from '../src/engine/logicSolver.js';
 import { generatePuzzle, getKillerCombinations } from '../src/engine/generator.js';
 import { encodeSyncCode, decodeSyncCode } from '../src/state/syncCode.js';
-import { createOrLoginAccount, getDisplayLevel, recordVictory } from '../src/state/store.js';
+import {
+  createOrLoginAccount,
+  getDisplayLevel,
+  importAccountFromSyncCode,
+  recordVictory,
+} from '../src/state/store.js';
 
 function isContiguous(cells) {
   if (cells.length <= 1) return true;
@@ -179,4 +184,86 @@ test('Account store honorStart3000 displays level 3001+ and advances cleanly', (
     isLevelProgression: true,
   });
   assert.equal(getDisplayLevel(res.account, 'classic'), 3002);
+});
+
+test('P1 #1: getSmartHint solves puzzles without looping on eliminations (including qa-classic-expert-4)', () => {
+  const cases = [
+    { variant: 'classic', difficulty: 'expert', seed: 'qa-classic-expert-4' },
+    { variant: 'classic', difficulty: 'hard', seed: 'hint-loop-h1' },
+    { variant: 'classic', difficulty: 'hard', seed: 'hint-loop-h2' },
+    { variant: 'classic', difficulty: 'expert', seed: 'hint-loop-e1' },
+    { variant: 'classic', difficulty: 'master', seed: 'hint-loop-m1' },
+    { variant: 'killer', difficulty: 'hard', seed: 'hint-loop-k1' },
+    { variant: 'killer', difficulty: 'expert', seed: 'hint-loop-k2' },
+    { variant: 'diagonal', difficulty: 'hard', seed: 'hint-loop-d1' },
+    { variant: 'diagonal', difficulty: 'expert', seed: 'hint-loop-d2' },
+  ];
+
+  for (const tc of cases) {
+    const g = generatePuzzle(tc);
+    const board = g.puzzle.slice();
+    const seenCells = new Set();
+    let steps = 0;
+    while (board.includes(0)) {
+      const hint = getSmartHint(board, g.solution, { variant: g.variant, cages: g.cages });
+      assert.ok(hint !== null, `${tc.variant}:${tc.seed} returned null hint`);
+      assert.ok(hint.value >= 1 && hint.value <= 9, `${tc.variant}:${tc.seed} returned non-placement hint (${hint.technique})`);
+      assert.equal(seenCells.has(hint.targetCell), false, `Repeated hint on cell ${hint.targetCell}`);
+      seenCells.add(hint.targetCell);
+      assert.equal(hint.value, g.solution[hint.targetCell], `Wrong hint value on ${tc.seed}`);
+      board[hint.targetCell] = hint.value;
+      steps++;
+      assert.ok(steps <= 81);
+    }
+  }
+});
+
+test('P1 #5: Classic hard/master rejection sampling produces deeper tiers and lower master givens quickly', () => {
+  let hardTier2Plus = 0;
+  let masterGivensSum = 0;
+  let masterTier2Plus = 0;
+  const n = 10;
+  const t0 = performance.now();
+
+  for (let i = 0; i < n; i++) {
+    const h = generatePuzzle({ variant: 'classic', difficulty: 'hard', seed: `dist-hard-${i}` });
+    if (h.meta.maxTier >= 2) hardTier2Plus++;
+    const m = generatePuzzle({ variant: 'classic', difficulty: 'master', seed: `dist-master-${i}` });
+    masterGivensSum += m.meta.givens;
+    if (m.meta.maxTier >= 2 || !m.meta.solvedByLogic) masterTier2Plus++;
+  }
+  const avgMs = (performance.now() - t0) / (n * 2);
+  const avgMasterGivens = masterGivensSum / n;
+
+  assert.ok(hardTier2Plus >= 7, `Expected >=7/10 hard tier>=2, got ${hardTier2Plus}/10`);
+  assert.ok(masterTier2Plus >= 8, `Expected >=8/10 master tier>=2, got ${masterTier2Plus}/10`);
+  assert.ok(avgMasterGivens <= 25.2, `Expected master avg givens <= 25.2, got ${avgMasterGivens}`);
+  assert.ok(avgMs < 500, `Average generation too slow: ${avgMs.toFixed(1)}ms`);
+});
+
+test('P1 #3 & P2 #3/#7: Sync code blocks PIN bypass, validates payload types, and allows PIN setup on no-PIN account', () => {
+  const pinAcc = createOrLoginAccount({ name: 'PIN测试员', pin: '1234', honorStart3000: false });
+  assert.ok(pinAcc.pinHash);
+
+  // Forged sync code with pinHash: null targeting PIN-protected account
+  const forgedCode = encodeSyncCode({
+    name: 'PIN测试员',
+    pinHash: null,
+    levels: { classic: 999, killer: 'abc', diagonal: -5 },
+  });
+  assert.throws(() => importAccountFromSyncCode(forgedCode), /口令/);
+
+  // With correct verifyPin, merge succeeds AND sanitizes bad level values + preserves PIN
+  const merged = importAccountFromSyncCode(forgedCode, { verifyPin: '1234' });
+  assert.equal(merged.levels.classic, 999);
+  assert.equal(merged.levels.killer, 1);
+  assert.equal(merged.levels.diagonal, 1);
+  assert.equal(merged.pinHash, pinAcc.pinHash);
+
+  // Existing no-PIN account can set a PIN on login
+  const noPin = createOrLoginAccount({ name: '无密转有密', pin: '' });
+  assert.equal(noPin.pinHash, null);
+  const upgraded = createOrLoginAccount({ name: '无密转有密', pin: '8888' });
+  assert.ok(upgraded.pinHash);
+  assert.throws(() => createOrLoginAccount({ name: '无密转有密', pin: '0000' }), /口令密码不正确/);
 });
