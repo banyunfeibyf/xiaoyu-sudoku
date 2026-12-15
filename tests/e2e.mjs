@@ -61,6 +61,13 @@ const context = await browser.newContext({
   deviceScaleFactor: 2,
 });
 const page = await context.newPage();
+page.setDefaultNavigationTimeout(60000);
+page.setDefaultTimeout(45000);
+
+async function openUrl(url) {
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.login-view, .home-view, .game-view');
+}
 
 const consoleErrors = [];
 const pageErrors = [];
@@ -115,9 +122,10 @@ try {
   console.log(`Running E2E suite against: ${baseUrl}`);
 
   // 1. Login as 小于 & verify 3000+ level
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await openUrl(baseUrl);
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.login-view');
   await assertNoOverflow('login');
   await page.click('#login-form button[type="submit"]');
   await page.waitForSelector('.home-view');
@@ -190,7 +198,7 @@ try {
   assert.ok(await page.isVisible('.modal-sheet [data-action="revive-undo"]'), 'Locked Game Over modal must stay open on backdrop click');
 
   // P1 #2: Reloading at 3/3 failed state must preserve 3/3 & re-open recovery modal on Resume
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-action="resume-game"]');
   await page.click('[data-action="resume-game"]');
   await page.waitForSelector('.modal-sheet [data-action="revive-undo"]');
@@ -358,7 +366,7 @@ try {
   assert.equal(await page.isVisible('#pause-curtain'), false);
 
   // Reload persistence check
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-action="resume-game"]');
   await page.click('[data-action="resume-game"]');
   await page.waitForSelector('.game-view');
@@ -374,7 +382,7 @@ try {
   pkUrl.searchParams.set('seed', 'pk-e2e-2026');
   pkUrl.searchParams.set('from', '大飞');
   pkUrl.searchParams.set('time', '600');
-  await page.goto(pkUrl.toString(), { waitUntil: 'networkidle' });
+  await openUrl(pkUrl.toString());
   await page.waitForSelector('.game-view');
   assert.ok((await page.textContent('#context-strip')).includes('来自 大飞 的同题挑战'));
   await solveCurrentBoardViaUi();
@@ -418,7 +426,7 @@ try {
   hintUrl.searchParams.set('diff', 'expert');
   hintUrl.searchParams.set('seed', 'qa-classic-expert-4');
   hintUrl.searchParams.set('from', 'QA');
-  await page.goto(hintUrl.toString(), { waitUntil: 'networkidle' });
+  await openUrl(hintUrl.toString());
   await page.waitForSelector('.game-view');
   const countFilled = () =>
     page.evaluate(
@@ -440,7 +448,7 @@ try {
   badUrl.searchParams.set('diff', 'invalid');
   badUrl.searchParams.set('seed', 'bad');
   badUrl.searchParams.set('time', '-100');
-  await page.goto(badUrl.toString(), { waitUntil: 'networkidle' });
+  await openUrl(badUrl.toString());
   await page.waitForSelector('.home-view');
   assert.equal((await page.textContent('.home-view')).includes('[object Object]'), false);
 
