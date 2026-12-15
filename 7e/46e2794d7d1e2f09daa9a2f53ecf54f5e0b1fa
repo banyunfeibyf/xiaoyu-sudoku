@@ -1,0 +1,32 @@
+css/style.css
+  h_ae1ad7dcc0e82b 946-947,949,952,971,980,984
+src/engine/generator.js
+  h_ae1ad7dcc0e82b 122,138-156,317-331,333,337,369,371-374,376,378-379
+src/engine/logicSolver.js
+  h_ae1ad7dcc0e82b 653-667,670-701
+src/main.js
+  h_ae1ad7dcc0e82b 7,62-73,110-117,130,196-213,218-219,256-263,742,744,749,820,834,852,867,874,883,887,904,924-926,959,961-969,979,1019-1026,1058-1068
+src/state/store.js
+  h_ae1ad7dcc0e82b 10-84,133-139,175-177,266-268,272,280,328-330,361,363-365,368,371-384,389-393,399-403
+src/ui/boardRenderer.js
+  h_ae1ad7dcc0e82b 10
+src/ui/views.js
+  h_ae1ad7dcc0e82b 363-391,531,538-546,650-654
+sw.js
+  h_ae1ad7dcc0e82b 1,37-55,62-63
+tests/e2e.mjs
+  h_ae1ad7dcc0e82b 192-198,203,219,222-240,242,261-273,310,316-319,321,412-498,502
+tests/engine.test.mjs
+  h_ae1ad7dcc0e82b 9-14,188-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "7e46e2794d7d1e2f09daa9a2f53ecf54f5e0b1fa",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
