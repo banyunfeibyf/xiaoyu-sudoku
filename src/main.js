@@ -179,6 +179,8 @@ function createNewGame({ variant, difficulty, seed, levelNum, dailyDate = null, 
 function resumeSavedGame() {
   const saved = state.account?.activeGame;
   if (!saved) return;
+  const isLockedFail =
+    state.account?.mistakeLimitEnabled !== false && (saved.mistakes || 0) >= 3;
   state.game = {
     ...saved,
     selectedCell: saved.board.findIndex((v) => v === 0),
@@ -188,14 +190,18 @@ function resumeSavedGame() {
     hint: null,
     isPaused: false,
     isCompleted: false,
-    isFailed: false,
+    isFailed: isLockedFail,
     pulseCells: null,
     errorFlashCell: -1,
   };
   if (state.game.selectedCell === -1) state.game.selectedCell = 0;
   state.view = 'game';
   render();
-  startTimer();
+  if (isLockedFail) {
+    openModal(renderGameOverModal());
+  } else {
+    startTimer();
+  }
 }
 
 function pushUndoSnapshot() {
@@ -236,8 +242,16 @@ function applyDigitToCell(idx, digit) {
   if (g.puzzle[idx] !== 0) return;
 
   if (g.notesMode) {
-    if (g.board[idx] !== 0) return;
-    pushUndoSnapshot();
+    if (g.board[idx] !== 0) {
+      if (g.solution && g.board[idx] !== g.solution[idx]) {
+        pushUndoSnapshot();
+        g.board[idx] = 0;
+      } else {
+        return;
+      }
+    } else {
+      pushUndoSnapshot();
+    }
     const list = g.notes[idx];
     const pos = list.indexOf(digit);
     if (pos >= 0) list.splice(pos, 1);
@@ -252,8 +266,18 @@ function applyDigitToCell(idx, digit) {
     return;
   }
 
-  // Normal placement
-  if (g.board[idx] === digit) return;
+  // Normal placement: tapping the same wrong digit clears it cleanly
+  if (g.board[idx] === digit) {
+    if (g.solution && digit !== g.solution[idx]) {
+      pushUndoSnapshot();
+      g.board[idx] = 0;
+      g.hint = null;
+      sound.erase();
+      persistCurrentGame();
+      refreshGameUi();
+    }
+    return;
+  }
   pushUndoSnapshot();
   g.board[idx] = digit;
   g.notes[idx] = [];
@@ -273,10 +297,7 @@ function applyDigitToCell(idx, digit) {
     if (state.account.mistakeLimitEnabled !== false && g.mistakes >= 3) {
       g.isFailed = true;
       stopTimer();
-      state.account = recordLoss(state.account.id, {
-        variant: g.variant,
-        difficulty: g.difficulty,
-      });
+      persistCurrentGame();
       refreshGameUi();
       openModal(renderGameOverModal());
       return;
@@ -347,9 +368,17 @@ function handleCellClick(idx) {
   if (!g || g.isPaused || g.isCompleted || g.isFailed) return;
   g.selectedCell = idx;
 
-  if (g.fastMode && g.activeDigit > 0 && g.puzzle[idx] === 0) {
-    applyDigitToCell(idx, g.activeDigit);
-    return;
+  if (g.fastMode && g.activeDigit > 0) {
+    const isEditableEmptyOrWrong =
+      g.puzzle[idx] === 0 &&
+      (g.board[idx] === 0 || (g.solution && g.board[idx] !== g.solution[idx]));
+    if (isEditableEmptyOrWrong) {
+      applyDigitToCell(idx, g.activeDigit);
+      return;
+    }
+    if (g.board[idx] > 0) {
+      g.activeDigit = g.board[idx];
+    }
   }
   refreshGameUi();
 }
@@ -408,10 +437,13 @@ function refreshGameUi() {
     badgeFast.style.display = g.fastMode ? 'inline-block' : 'none';
   }
 
-  // Remaining count per digit 1..9
+  // Remaining count per digit 1..9 (exclude erroneous player entries)
   const counts = new Array(10).fill(0);
   for (let i = 0; i < 81; i++) {
-    if (g.board[i] > 0) counts[g.board[i]]++;
+    const v = g.board[i];
+    if (v > 0 && (g.puzzle[i] !== 0 || !g.solution || v === g.solution[i])) {
+      counts[v]++;
+    }
   }
   for (let d = 1; d <= 9; d++) {
     const keyBtn = document.querySelector(`.num-key[data-digit="${d}"]`);
@@ -582,6 +614,9 @@ function handleAction(action, target) {
 
     case 'select-variant': {
       state.selectedVariant = target.dataset.variant;
+      if (state.selectedVariant !== 'classic' && state.selectedDifficulty === 'master') {
+        state.selectedDifficulty = 'expert';
+      }
       render();
       break;
     }
@@ -631,7 +666,15 @@ function handleAction(action, target) {
 
     case 'back-home': {
       closeModal();
-      persistCurrentGame();
+      if (state.game?.isFailed && state.account) {
+        state.account = recordLoss(state.account.id, {
+          variant: state.game.variant,
+          difficulty: state.game.difficulty,
+        });
+        state.game = null;
+      } else {
+        persistCurrentGame();
+      }
       state.view = 'home';
       render();
       break;
@@ -686,9 +729,47 @@ function handleAction(action, target) {
     }
 
     case 'close-modal-backdrop': {
-      if (target && state.lastClickTarget === target) {
+      if (target && state.lastClickTarget === target && target.dataset.locked !== 'true') {
         closeModal();
       }
+      break;
+    }
+
+    case 'revive-undo': {
+      const g = state.game;
+      if (!g) return;
+      if (g.undoStack.length > 0) {
+        const snap = g.undoStack.pop();
+        g.board = snap.board;
+        g.notes = snap.notes;
+      } else {
+        const errIdx = g.board.findIndex(
+          (v, i) => g.puzzle[i] === 0 && v !== 0 && g.solution && v !== g.solution[i]
+        );
+        if (errIdx !== -1) g.board[errIdx] = 0;
+      }
+      g.mistakes = Math.max(0, g.mistakes - 1);
+      g.isFailed = false;
+      g.hint = null;
+      closeModal();
+      persistCurrentGame();
+      refreshGameUi();
+      startTimer();
+      showToast('已撤销错格，可继续解题');
+      break;
+    }
+
+    case 'revive-unlimited': {
+      const g = state.game;
+      if (!g || !state.account) return;
+      state.account = updateAccount(state.account.id, { mistakeLimitEnabled: false });
+      g.isFailed = false;
+      g.hint = null;
+      closeModal();
+      persistCurrentGame();
+      refreshGameUi();
+      startTimer();
+      showToast('已切换为无限试错模式，可继续解题');
       break;
     }
 
@@ -707,7 +788,12 @@ function handleAction(action, target) {
 
     case 'undo': {
       const g = state.game;
-      if (!g || g.isPaused || g.undoStack.length === 0) return;
+      if (!g || g.isPaused) return;
+      if (g.isFailed) {
+        handleAction('revive-undo', target);
+        return;
+      }
+      if (g.undoStack.length === 0) return;
       const snap = g.undoStack.pop();
       g.board = snap.board;
       g.notes = snap.notes;
@@ -864,6 +950,12 @@ function handleAction(action, target) {
       const g = state.game;
       if (!g) return;
       closeModal();
+      if (g.isFailed && state.account) {
+        state.account = recordLoss(state.account.id, {
+          variant: g.variant,
+          difficulty: g.difficulty,
+        });
+      }
       createNewGame({
         variant: g.variant,
         difficulty: g.difficulty,
@@ -907,6 +999,12 @@ document.addEventListener('change', (e) => {
   const val = Boolean(e.target.checked);
   state.account = updateAccount(state.account.id, { [settingKey]: val });
   sound.setEnabled(state.account.soundEnabled !== false);
+  if (settingKey === 'mistakeLimitEnabled' && !val && state.game?.isFailed) {
+    state.game.isFailed = false;
+    closeModal();
+    persistCurrentGame();
+    startTimer();
+  }
   if (state.view === 'game') refreshGameUi();
 });
 

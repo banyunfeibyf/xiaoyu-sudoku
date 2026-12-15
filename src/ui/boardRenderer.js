@@ -205,6 +205,12 @@ export function updateBoardDom(boardDom, state, settings) {
       (conflicts.has(i) || (solution && val !== solution[i]));
     el.classList.toggle('is-error', isConflict);
 
+    const isConflictPeer =
+      !isConflict &&
+      val !== 0 &&
+      conflicts.has(i);
+    el.classList.toggle('is-conflict-peer', isConflictPeer);
+
     el.classList.toggle('is-hint-target', i === hintTarget);
     el.classList.toggle('is-hint-evidence', Boolean(hintEvidenceSet && hintEvidenceSet.has(i) && i !== hintTarget));
     el.classList.toggle('is-pulse', Boolean(pulseCells && pulseCells.has(i)));

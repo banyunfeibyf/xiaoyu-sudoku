@@ -134,7 +134,9 @@ export function renderHomeView({ account, selectedVariant, selectedDifficulty })
 
   const activeDiff = availableDiffs.some((d) => d.id === selectedDifficulty)
     ? selectedDifficulty
-    : availableDiffs[1].id;
+    : selectedVariant !== 'classic' && selectedDifficulty === 'master'
+      ? 'expert'
+      : availableDiffs[1].id;
 
   const variantDescriptions = {
     classic: '纯逻辑唯一解，涵盖区块排除、数对、X-Wing 与摩天楼等高阶技巧。',
@@ -394,6 +396,35 @@ export function renderContextBanner({ game }) {
     `;
   }
 
+  if (game.isFailed) {
+    return `
+      <div class="info-banner" style="border-color:var(--error);background:var(--error-bg);">
+        <span style="color:var(--error);font-weight:600;">失误已达 3 次</span>
+        <div class="hint-actions">
+          <button type="button" class="mini-btn" data-action="revive-undo">撤销继续</button>
+          <button type="button" class="mini-btn ghost" data-action="revive-unlimited">无限试错</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (game.selectedCell !== null) {
+    const selVal = game.board[game.selectedCell];
+    const isWrongSelected =
+      game.puzzle[game.selectedCell] === 0 &&
+      selVal !== 0 &&
+      game.solution &&
+      selVal !== game.solution[game.selectedCell];
+    if (isWrongSelected) {
+      return `
+        <div class="info-banner" style="border-color:rgba(201,74,74,0.35);background:var(--error-bg);">
+          <span style="color:var(--error);font-size:11.5px;font-weight:600;">数字有冲突：点新数字可直接覆盖，或再点 ${selVal} 擦除</span>
+          <button type="button" class="mini-btn ghost" data-action="erase">擦除</button>
+        </div>
+      `;
+    }
+  }
+
   return `
     <div class="info-banner">
       <span class="text-muted">${
@@ -408,8 +439,8 @@ export function renderContextBanner({ game }) {
   `;
 }
 
-export function renderModal(innerHtml) {
-  return `<div class="modal-backdrop" data-action="close-modal-backdrop"><div class="modal-sheet">${innerHtml}</div></div>`;
+export function renderModal(innerHtml, { locked = false } = {}) {
+  return `<div class="modal-backdrop" data-action="close-modal-backdrop" ${locked ? 'data-locked="true"' : ''}><div class="modal-sheet">${innerHtml}</div></div>`;
 }
 
 export function renderCalendarModal(account) {
@@ -613,12 +644,19 @@ export function renderVictoryModal({ game, victoryMeta }) {
 }
 
 export function renderGameOverModal() {
-  return renderModal(`
+  return renderModal(
+    `
     <div style="text-align:center;display:flex;flex-direction:column;gap:8px;">
       <h2 class="modal-title" style="font-size:20px;">本局失误已达 3 次</h2>
-      <p class="text-muted" style="margin:0;">可以在设置中关闭失误上限以开启休闲无限试错模式。</p>
+      <p class="text-muted" style="margin:0;">可直接撤销刚才那步错格继续，或关闭上限开启无限试错。</p>
     </div>
-    <button type="button" class="btn-primary" data-action="restart-game">重开本局</button>
-    <button type="button" class="btn-secondary" data-action="back-home">返回首页</button>
-  `);
+    <button type="button" class="btn-primary" data-action="revive-undo">撤销刚才的错格并继续</button>
+    <button type="button" class="btn-secondary" data-action="revive-unlimited">关闭 3 次上限，无限试错继续</button>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-secondary" style="flex:1;" data-action="restart-game">重开本局</button>
+      <button type="button" class="btn-secondary" style="flex:1;" data-action="back-home">返回首页</button>
+    </div>
+  `,
+    { locked: true }
+  );
 }

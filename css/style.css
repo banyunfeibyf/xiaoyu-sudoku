@@ -889,6 +889,15 @@ button {
   color: var(--error) !important;
 }
 
+.sudoku-cell.is-conflict-peer {
+  background: color-mix(in srgb, var(--error-bg) 70%, var(--surface) 30%);
+  box-shadow: inset 0 0 0 1.5px rgba(201, 74, 74, 0.45);
+}
+
+.sudoku-cell.is-conflict-peer .cell-value {
+  color: var(--error);
+}
+
 .sudoku-cell.is-pulse {
   animation: unitPulse 0.55s ease;
 }
