@@ -1,0 +1,14 @@
+miniprogram/project.config.json
+  h_ae1ad7dcc0e82b 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "464015363afe3d5fa69828f2f83b3dbf76498553",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
