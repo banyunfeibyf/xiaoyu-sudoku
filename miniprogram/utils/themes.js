@@ -1,12 +1,37 @@
+const UI_THEME_KEY = 'xiaoyu_ui_theme_v1';
+
 const THEMES = [
-  { id: 'ivory', name: '晨曦宣纸', bg: '#FAF6F0', frontColor: '#000000' },
-  { id: 'blush', name: '樱雾微醺', bg: '#FCF7F8', frontColor: '#000000' },
-  { id: 'celadon', name: '雨过青瓷', bg: '#F3F7F5', frontColor: '#000000' },
-  { id: 'midnight', name: '深夜星墨', bg: '#15171C', frontColor: '#ffffff' },
+  { id: 'ivory', name: '极简瓷白', bg: '#F5F5F7', frontColor: '#000000' },
+  { id: 'blush', name: '星光樱粉', bg: '#FAF5F6', frontColor: '#000000' },
+  { id: 'celadon', name: '远峰青瓷', bg: '#F2F6F5', frontColor: '#000000' },
+  { id: 'midnight', name: '午夜深空', bg: '#000000', frontColor: '#ffffff' },
 ];
 
 function getThemeMeta(themeId) {
   return THEMES.find((t) => t.id === themeId) || THEMES[0];
+}
+
+function saveUiTheme(themeId) {
+  const valid = getThemeMeta(themeId).id;
+  if (typeof wx !== 'undefined' && typeof wx.setStorageSync === 'function') {
+    try {
+      wx.setStorageSync(UI_THEME_KEY, valid);
+    } catch (_) {}
+  }
+  return valid;
+}
+
+function getSavedTheme(account) {
+  if (account && account.theme && THEMES.some((t) => t.id === account.theme)) {
+    return account.theme;
+  }
+  if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
+    try {
+      const saved = wx.getStorageSync(UI_THEME_KEY);
+      if (saved && THEMES.some((t) => t.id === saved)) return saved;
+    } catch (_) {}
+  }
+  return 'ivory';
 }
 
 function applyNavTheme(themeId) {
@@ -46,6 +71,8 @@ function haptic(type, enabled) {
 module.exports = {
   THEMES,
   getThemeMeta,
+  getSavedTheme,
+  saveUiTheme,
   applyNavTheme,
   formatTime,
   haptic,

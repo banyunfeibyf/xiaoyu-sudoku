@@ -4,8 +4,9 @@ const {
   importAccountFromSyncCode,
   listAccounts,
   loginExistingById,
+  updateAccount,
 } = require('../../utils/store');
-const { THEMES, applyNavTheme } = require('../../utils/themes');
+const { THEMES, applyNavTheme, getSavedTheme, saveUiTheme } = require('../../utils/themes');
 
 Page({
   data: {
@@ -36,7 +37,7 @@ Page({
     }
 
     const accounts = listAccounts();
-    const initialTheme = existingActive?.theme || 'ivory';
+    const initialTheme = getSavedTheme(existingActive);
     applyNavTheme(initialTheme);
     this.setData({
       theme: initialTheme,
@@ -52,6 +53,7 @@ Page({
 
   onSelectTheme(e) {
     const theme = e.currentTarget.dataset.theme;
+    saveUiTheme(theme);
     applyNavTheme(theme);
     this.setData({ theme });
   },
@@ -80,11 +82,14 @@ Page({
 
   onSubmitLogin() {
     try {
-      const acc = createOrLoginAccount({
+      let acc = createOrLoginAccount({
         name: this.data.name,
         pin: this.data.pin,
         honorStart3000: this.data.honorStart3000,
       });
+      if (this.data.theme && acc.theme !== this.data.theme) {
+        acc = updateAccount(acc.id, { theme: this.data.theme }) || acc;
+      }
       this._afterLogin(acc);
     } catch (err) {
       this.setData({ loginError: err.message || '登录失败' });

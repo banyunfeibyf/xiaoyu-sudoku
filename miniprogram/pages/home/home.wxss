@@ -18,6 +18,18 @@
   gap: 6rpx;
 }
 
+.home-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.home-hub-back {
+  height: 48rpx;
+  padding: 0 18rpx;
+  font-size: 22rpx;
+}
+
 .home-brand-mini {
   font-size: 20rpx;
   letter-spacing: 3rpx;
@@ -303,84 +315,4 @@
 
 .switch-acc-btn {
   color: var(--error);
-}
-
-.xq-portal-card {
-  padding: 26rpx 28rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-
-.xq-portal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-
-.xq-portal-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.xq-portal-kicker {
-  font-size: 20rpx;
-  letter-spacing: 2rpx;
-  color: var(--ink-subtle);
-}
-
-.xq-portal-title {
-  font-family: Georgia, "Songti SC", serif;
-  font-size: 32rpx;
-  font-weight: 700;
-}
-
-.xq-portal-sub {
-  font-size: 23rpx;
-  color: var(--ink-muted);
-  line-height: 1.45;
-}
-
-.xq-portal-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14rpx;
-}
-
-.xq-portal-btn {
-  height: auto;
-  min-height: 98rpx;
-  padding: 16rpx 18rpx;
-  border-radius: 22rpx;
-  border: 2rpx solid var(--cell-border);
-  background: var(--bg);
-  justify-content: flex-start;
-}
-
-.xq-btn-campaign {
-  background: var(--gold-soft);
-  border-color: rgba(199, 144, 60, 0.34);
-}
-
-.xq-btn-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4rpx;
-  text-align: left;
-  line-height: 1.25;
-}
-
-.xq-btn-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.xq-btn-note {
-  font-size: 21rpx;
-  font-weight: 500;
-  color: var(--ink-muted);
 }

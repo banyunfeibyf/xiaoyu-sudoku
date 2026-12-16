@@ -1,12 +1,12 @@
 .cp-page {
-  padding: 18rpx 20rpx 42rpx;
+  padding: 20rpx 22rpx 46rpx;
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  gap: 16rpx;
 }
 
 .cp-hud {
-  padding: 18rpx 22rpx;
+  padding: 20rpx 24rpx;
   display: flex;
   flex-direction: column;
   gap: 12rpx;
@@ -22,33 +22,33 @@
 .cp-title-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2rpx;
+  gap: 3rpx;
 }
 
 .cp-kicker {
   font-size: 20rpx;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
 .cp-title {
-  font-family: Georgia, "Songti SC", serif;
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.3rpx;
 }
 
 .cp-top-btns {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   flex-shrink: 0;
 }
 
 .cp-mini-btn {
   width: auto;
-  height: 60rpx;
+  height: 58rpx;
   padding: 0 18rpx;
   font-size: 22rpx;
-  border-radius: 16rpx;
 }
 
 .cp-pick-btn {
@@ -57,7 +57,7 @@
 
 .cp-status-bar {
   padding: 10rpx 16rpx;
-  border-radius: 14rpx;
+  border-radius: 16rpx;
   font-size: 24rpx;
   font-weight: 700;
   background: var(--bg-soft);
@@ -65,16 +65,12 @@
 
 .cp-status-bar.is-player {
   background: var(--gold-soft);
-  color: #96651A;
-}
-
-.theme-midnight .cp-status-bar.is-player {
   color: var(--gold);
 }
 
 .cp-status-bar.is-result {
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--ink);
 }
 
 .cp-roster {
@@ -84,22 +80,23 @@
 }
 
 .cp-army-pill {
-  padding: 10rpx 12rpx;
-  border-radius: 14rpx;
-  background: var(--bg);
-  border: 2rpx solid var(--cell-border);
+  padding: 10rpx 14rpx;
+  border-radius: 16rpx;
+  background: var(--bg-soft);
+  border: 2rpx solid transparent;
   display: flex;
   flex-direction: column;
   gap: 3rpx;
 }
 
 .cp-army-pill.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--surface-elevated);
+  border-color: var(--apple-blue);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.06);
 }
 
 .cp-army-pill.is-out {
-  opacity: 0.48;
+  opacity: 0.45;
 }
 
 .cp-army-head {
@@ -139,30 +136,31 @@
   color: var(--ink-muted);
 }
 
-/* 15x16 Tactical Grid */
+/* 15x16 Apple Crafted Tactical Grid */
 .cp-board-shell {
   display: flex;
   justify-content: center;
   padding: 10rpx;
-  border-radius: 24rpx;
-  background: #D8C7A8;
-  border: 3rpx solid #8D7858;
-  box-shadow: 0 10rpx 26rpx rgba(40, 30, 18, 0.14);
+  border-radius: 30rpx;
+  background: #E8DEC9;
+  border: 1rpx solid rgba(110, 90, 62, 0.28);
+  box-shadow: 0 16rpx 40rpx rgba(36, 26, 16, 0.14);
 }
 
 .theme-midnight .cp-board-shell {
-  background: #221E18;
-  border-color: #544A3B;
+  background: #1C1A17;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.55);
 }
 
 .cp-board {
-  background: #EDE0C8;
-  border-radius: 10rpx;
+  background: #F4ECDC;
+  border-radius: 16rpx;
   overflow: hidden;
 }
 
 .theme-midnight .cp-board {
-  background: #2C2721;
+  background: #26221D;
 }
 
 .cp-grid {
@@ -175,8 +173,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-right: 1rpx solid rgba(118, 98, 70, 0.28);
-  border-bottom: 1rpx solid rgba(118, 98, 70, 0.28);
+  border-right: 1rpx solid rgba(118, 98, 70, 0.24);
+  border-bottom: 1rpx solid rgba(118, 98, 70, 0.24);
 }
 
 .cp-cell.is-river-band {
@@ -188,22 +186,22 @@
 }
 
 .cp-cell.terrain-mountain {
-  background: #7B746B;
+  background: #777068;
   color: #ECE7DE;
 }
 
 .cp-cell.terrain-river {
-  background: #5B818E;
+  background: #557E8B;
   color: #E7F4F8;
 }
 
 .cp-cell.terrain-forest {
-  background: #4F6E56;
+  background: #4B6A52;
   color: #E5F2E7;
 }
 
 .cp-cell.is-last {
-  box-shadow: inset 0 0 0 3rpx rgba(220, 165, 58, 0.86);
+  box-shadow: inset 0 0 0 3rpx rgba(220, 165, 58, 0.88);
 }
 
 .cp-rock-glyph {
@@ -212,7 +210,6 @@
   opacity: 0.9;
 }
 
-/* Army Pieces */
 .cp-piece {
   position: relative;
   z-index: 4;
@@ -222,46 +219,46 @@
   justify-content: center;
   font-family: Georgia, "Songti SC", serif;
   font-weight: 800;
-  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.26);
 }
 
 .cp-piece.army-0 {
   background: #F4CC78;
   color: #2B1F0B;
-  border: 3rpx solid #9F6F1B;
+  border: 2rpx solid #9F6F1B;
 }
 
 .cp-piece.army-1 {
   background: #B34034;
   color: #FFF7F5;
-  border: 3rpx solid #6D1E17;
+  border: 2rpx solid #6D1E17;
 }
 
 .cp-piece.army-2 {
   background: #33857B;
   color: #F4FFFC;
-  border: 3rpx solid #19534C;
+  border: 2rpx solid #19534C;
 }
 
 .cp-piece.army-3 {
   background: #6E5390;
   color: #FAF6FF;
-  border: 3rpx solid #452F60;
+  border: 2rpx solid #452F60;
 }
 
 .cp-piece.army-4 {
   background: #617786;
   color: #F5FAFD;
-  border: 3rpx solid #3B4C58;
+  border: 2rpx solid #3B4C58;
 }
 
 .cp-piece.is-selected {
   transform: scale(1.12);
-  box-shadow: 0 0 0 4rpx #FFFFFF, 0 6rpx 12rpx rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 4rpx #0071E3, 0 6rpx 12rpx rgba(0, 0, 0, 0.35);
 }
 
 .cp-piece.is-king-check {
-  box-shadow: 0 0 0 5rpx #DF3434;
+  box-shadow: 0 0 0 5rpx #FF3B30;
 }
 
 .cp-legal-dot {
@@ -270,8 +267,8 @@
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
-  background: #27906A;
-  box-shadow: 0 0 0 3rpx rgba(39, 144, 106, 0.25);
+  background: #28CD41;
+  box-shadow: 0 0 0 3rpx rgba(40, 205, 65, 0.25);
 }
 
 .cp-capture-ring {
@@ -281,7 +278,7 @@
   bottom: 2rpx;
   left: 2rpx;
   border-radius: 50%;
-  border: 4rpx solid #DF3434;
+  border: 4rpx solid #FF3B30;
   z-index: 6;
   pointer-events: none;
 }
@@ -289,7 +286,7 @@
 .cp-hint {
   text-align: center;
   font-size: 22rpx;
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
 }
 
 .cp-actions {
@@ -301,7 +298,7 @@
 .cp-act-btn {
   height: 76rpx;
   font-size: 25rpx;
-  border-radius: 20rpx;
+  border-radius: 22rpx;
   padding: 0 12rpx;
 }
 
@@ -319,8 +316,8 @@
 }
 
 .cp-log-wrap {
-  padding-top: 8rpx;
-  border-top: 2rpx solid var(--cell-border);
+  padding-top: 10rpx;
+  border-top: 1rpx solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 4rpx;
@@ -340,10 +337,10 @@
 }
 
 .cp-map-card {
-  padding: 14rpx 16rpx;
-  border-radius: 16rpx;
-  background: var(--bg);
-  border: 2rpx solid var(--cell-border);
+  padding: 16rpx;
+  border-radius: 20rpx;
+  background: var(--bg-soft);
+  border: 2rpx solid transparent;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -353,8 +350,9 @@
 }
 
 .cp-map-card.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--surface-elevated);
+  border-color: var(--apple-blue);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
 }
 
 .cp-map-name {
@@ -370,9 +368,9 @@
 .cp-preview-story {
   font-size: 23rpx;
   color: var(--ink-muted);
-  line-height: 1.45;
-  padding: 14rpx 16rpx;
-  border-radius: 16rpx;
+  line-height: 1.48;
+  padding: 16rpx 18rpx;
+  border-radius: 20rpx;
   background: var(--bg-soft);
 }
 

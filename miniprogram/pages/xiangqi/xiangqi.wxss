@@ -1,5 +1,5 @@
 .xq-page {
-  padding: 20rpx 22rpx 42rpx;
+  padding: 20rpx 22rpx 46rpx;
   display: flex;
   flex-direction: column;
   gap: 16rpx;
@@ -28,13 +28,13 @@
 .xq-title-row {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
 }
 
 .xq-title {
-  font-family: Georgia, "Songti SC", serif;
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.3rpx;
 }
 
 .xq-turn-row {
@@ -44,27 +44,27 @@
 }
 
 .xq-turn-dot {
-  width: 18rpx;
-  height: 18rpx;
+  width: 16rpx;
+  height: 16rpx;
   border-radius: 50%;
 }
 
 .xq-turn-dot.is-red {
-  background: #B93A2B;
-  box-shadow: 0 0 0 4rpx rgba(185, 58, 43, 0.2);
+  background: #C9352B;
+  box-shadow: 0 0 0 4rpx rgba(201, 53, 43, 0.2);
 }
 
 .xq-turn-dot.is-black {
-  background: #2C2926;
-  box-shadow: 0 0 0 4rpx rgba(44, 41, 38, 0.2);
+  background: #2C2C2E;
+  box-shadow: 0 0 0 4rpx rgba(44, 44, 46, 0.2);
 }
 
 .theme-midnight .xq-turn-dot.is-black {
-  background: #D6D0C6;
+  background: #E5E5EA;
 }
 
 .xq-turn-text {
-  font-size: 25rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -73,15 +73,32 @@
   color: var(--ink-muted);
 }
 
-.xq-campaign-link {
-  height: 62rpx;
-  padding: 0 20rpx;
-  font-size: 23rpx;
-  border-radius: 18rpx;
-  border: 2rpx solid rgba(199, 144, 60, 0.4);
-  background: var(--gold-soft);
-  color: var(--ink);
+.xq-hud-btns {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
   flex-shrink: 0;
+}
+
+.xq-mini-pill {
+  height: 58rpx;
+  padding: 0 20rpx;
+  font-size: 22rpx;
+}
+
+.xq-intel-seg {
+  margin-top: 2rpx;
+}
+
+.xq-seg-item {
+  font-size: 23rpx;
+}
+
+.xq-intel-note {
+  font-size: 21rpx;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  padding: 2rpx 4rpx;
 }
 
 .xq-banner {
@@ -106,11 +123,50 @@
   border-radius: 14rpx;
   background: var(--bg-soft);
   color: var(--ink);
-  font-size: 23rpx;
+  font-size: 22rpx;
+  font-weight: 600;
 }
 
 .xq-intel-card {
-  padding: 16rpx 20rpx;
+  padding: 16rpx 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.xq-army-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10rpx;
+}
+
+.xq-army-chip {
+  padding: 8rpx 10rpx;
+  border-radius: 14rpx;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+.xq-cnt-red {
+  color: #C9352B;
+}
+
+.xq-cnt-lbl {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.xq-cnt-black {
+  color: var(--ink);
+}
+
+.xq-intel-detail {
+  padding-top: 8rpx;
+  border-top: 1rpx solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 8rpx;
@@ -125,8 +181,9 @@
 }
 
 .xq-intel-title {
-  font-size: 23rpx;
+  font-size: 22rpx;
   font-weight: 700;
+  color: var(--apple-blue);
 }
 
 .xq-intel-counts {
@@ -146,31 +203,32 @@
   color: var(--ink-muted);
 }
 
-/* Pure WXSS Wood-Paper Chessboard */
+/* Apple Crafted Chessboard Shell */
 .xq-board-shell {
   display: flex;
   justify-content: center;
-  padding: 10rpx;
-  border-radius: 26rpx;
-  background: #DFCEAF;
-  border: 3rpx solid #9D8664;
-  box-shadow: 0 12rpx 28rpx rgba(48, 36, 22, 0.14);
+  padding: 12rpx;
+  border-radius: 32rpx;
+  background: #E8DEC9;
+  border: 1rpx solid rgba(110, 90, 62, 0.28);
+  box-shadow: 0 16rpx 40rpx rgba(36, 26, 16, 0.14);
 }
 
 .theme-midnight .xq-board-shell {
-  background: #27221B;
-  border-color: #5C4F3D;
+  background: #1C1A17;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.55);
 }
 
 .xq-board {
   position: relative;
-  background: #EFE2CA;
-  border-radius: 12rpx;
+  background: #F4ECDC;
+  border-radius: 18rpx;
   overflow: hidden;
 }
 
 .theme-midnight .xq-board {
-  background: #2D2720;
+  background: #26221D;
 }
 
 .xq-river-label {
@@ -187,12 +245,12 @@
   z-index: 2;
   font-family: Georgia, "Songti SC", serif;
   font-size: 24rpx;
-  letter-spacing: 6rpx;
-  color: rgba(110, 88, 60, 0.72);
+  letter-spacing: 8rpx;
+  color: rgba(110, 88, 60, 0.65);
 }
 
 .theme-midnight .xq-river-label {
-  color: rgba(214, 198, 170, 0.56);
+  color: rgba(235, 224, 204, 0.45);
 }
 
 .xq-grid {
@@ -214,14 +272,13 @@
 }
 
 .xq-cell.is-fog {
-  background: rgba(34, 42, 48, 0.34);
+  background: rgba(28, 34, 42, 0.36);
 }
 
 .theme-midnight .xq-cell.is-fog {
-  background: rgba(8, 10, 14, 0.58);
+  background: rgba(0, 0, 0, 0.62);
 }
 
-/* Horizontal Grid Line */
 .xq-cell::before {
   content: "";
   position: absolute;
@@ -230,20 +287,14 @@
   top: 50%;
   height: 2rpx;
   margin-top: -1rpx;
-  background: rgba(120, 96, 68, 0.58);
+  background: rgba(110, 90, 65, 0.48);
   pointer-events: none;
   z-index: 1;
 }
 
-.xq-cell.edge-left::before {
-  left: 50%;
-}
+.xq-cell.edge-left::before { left: 50%; }
+.xq-cell.edge-right::before { right: 50%; }
 
-.xq-cell.edge-right::before {
-  right: 50%;
-}
-
-/* Vertical Grid Line */
 .xq-cell::after {
   content: "";
   position: absolute;
@@ -252,56 +303,43 @@
   left: 50%;
   width: 2rpx;
   margin-left: -1rpx;
-  background: rgba(120, 96, 68, 0.58);
+  background: rgba(110, 90, 65, 0.48);
   pointer-events: none;
   z-index: 1;
 }
 
-.xq-cell.edge-top::after {
-  top: 50%;
-}
-
-.xq-cell.edge-bottom::after {
-  bottom: 50%;
-}
-
-/* Open River Channel for inner columns */
-.xq-cell.river-top:not(.edge-left):not(.edge-right)::after {
-  bottom: 50%;
-}
-
-.xq-cell.river-bottom:not(.edge-left):not(.edge-right)::after {
-  top: 50%;
-}
+.xq-cell.edge-top::after { top: 50%; }
+.xq-cell.edge-bottom::after { bottom: 50%; }
+.xq-cell.river-top:not(.edge-left):not(.edge-right)::after { bottom: 50%; }
+.xq-cell.river-bottom:not(.edge-left):not(.edge-right)::after { top: 50%; }
 
 .theme-midnight .xq-cell::before,
 .theme-midnight .xq-cell::after {
-  background: rgba(182, 160, 128, 0.38);
+  background: rgba(212, 190, 158, 0.3);
 }
 
 .xq-cell.last-from {
-  box-shadow: inset 0 0 0 3rpx rgba(199, 144, 60, 0.55);
+  box-shadow: inset 0 0 0 3rpx rgba(0, 113, 227, 0.45);
 }
 
 .xq-cell.last-to {
-  box-shadow: inset 0 0 0 4rpx rgba(212, 152, 54, 0.88);
+  box-shadow: inset 0 0 0 4rpx rgba(212, 152, 54, 0.9);
 }
 
 .xq-stone {
   position: relative;
   z-index: 4;
-  border-radius: 10rpx;
-  background: #5B6358;
+  border-radius: 12rpx;
+  background: #555C54;
   color: #EAE4D7;
   font-size: 22rpx;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.25);
 }
 
-/* Carved Xiangqi Pieces */
 .xq-piece {
   position: relative;
   z-index: 5;
@@ -311,39 +349,39 @@
   justify-content: center;
   font-family: Georgia, "Songti SC", serif;
   font-weight: 800;
-  background: #FCF5E5;
-  border: 3rpx solid #9D7F57;
-  box-shadow: 0 4rpx 10rpx rgba(36, 24, 14, 0.28), inset 0 2rpx 4rpx rgba(255, 255, 255, 0.8);
+  background: linear-gradient(160deg, #FFFFFF 0%, #F4EBDA 100%);
+  border: 2rpx solid #A68A62;
+  box-shadow: 0 5rpx 12rpx rgba(28, 20, 12, 0.24), inset 0 2rpx 4rpx rgba(255, 255, 255, 0.9);
 }
 
 .xq-piece.side-red {
-  color: #AE2C20;
+  color: #B92B20;
   border-color: #C76A58;
 }
 
 .xq-piece.side-black {
-  color: #202328;
+  color: #1D1D1F;
   border-color: #6B655D;
 }
 
 .xq-piece.is-hidden-piece {
-  background: #363C42;
-  color: #E7DFD2;
-  border-color: #7D8994;
-  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.35);
+  background: linear-gradient(155deg, #3A3F47 0%, #23272D 100%);
+  color: #F2C97D;
+  border-color: #8A7A58;
+  box-shadow: 0 5rpx 12rpx rgba(0, 0, 0, 0.36);
 }
 
 .xq-piece.is-own-disguise {
-  box-shadow: 0 0 0 4rpx #3A82B5, 0 4rpx 10rpx rgba(36, 24, 14, 0.28);
+  box-shadow: 0 0 0 4rpx #0071E3, 0 5rpx 12rpx rgba(28, 20, 12, 0.25);
 }
 
 .xq-piece.is-selected {
   transform: scale(1.1);
-  box-shadow: 0 0 0 5rpx var(--accent), 0 8rpx 16rpx rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 5rpx #0071E3, 0 8rpx 18rpx rgba(0, 0, 0, 0.3);
 }
 
 .xq-piece.is-king-check {
-  box-shadow: 0 0 0 6rpx #D83A3A, 0 6rpx 14rpx rgba(216, 58, 58, 0.45);
+  box-shadow: 0 0 0 6rpx #FF3B30, 0 6rpx 14rpx rgba(255, 59, 48, 0.45);
 }
 
 .xq-legal-dot {
@@ -352,8 +390,8 @@
   width: 18rpx;
   height: 18rpx;
   border-radius: 50%;
-  background: #2C8C68;
-  box-shadow: 0 0 0 4rpx rgba(44, 140, 104, 0.24);
+  background: #28CD41;
+  box-shadow: 0 0 0 4rpx rgba(40, 205, 65, 0.24);
 }
 
 .xq-capture-ring {
@@ -363,7 +401,7 @@
   bottom: 4rpx;
   left: 4rpx;
   border-radius: 50%;
-  border: 5rpx solid #D64040;
+  border: 5rpx solid #FF3B30;
   z-index: 7;
   pointer-events: none;
 }
@@ -376,7 +414,7 @@
   bottom: 0;
   left: 0;
   z-index: 20;
-  background: rgba(24, 24, 28, 0.94);
+  background: rgba(18, 18, 20, 0.94);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -392,55 +430,143 @@
 }
 
 .xq-veil-title {
-  font-family: Georgia, "Songti SC", serif;
   font-size: 36rpx;
   font-weight: 700;
-  color: #FAF6F0;
+  color: #F5F5F7;
 }
 
 .xq-veil-desc {
-  font-size: 25rpx;
-  color: #C8C1B6;
+  font-size: 24rpx;
+  color: rgba(245, 245, 247, 0.72);
   line-height: 1.5;
 }
 
 .xq-veil-btn {
   width: 360rpx;
   margin-top: 8rpx;
+  background: #F5F5F7;
+  color: #1D1D1F;
 }
 
 .xq-hint {
   text-align: center;
   font-size: 22rpx;
-  color: var(--ink-muted);
+  color: var(--ink-subtle);
 }
 
 .xq-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 12rpx;
 }
 
 .xq-act-btn {
   height: 76rpx;
-  font-size: 26rpx;
-  padding: 0 12rpx;
-  border-radius: 20rpx;
+  font-size: 25rpx;
+  padding: 0 10rpx;
+  border-radius: 22rpx;
 }
 
 .xq-act-btn.is-disabled {
   opacity: 0.42;
 }
 
-.xq-setup-btn {
-  font-size: 26rpx;
+/* Custom Board Editor Workbench */
+.xq-editor-card {
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.xq-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.xq-editor-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.xq-side-seg {
+  width: 240rpx;
+}
+
+.xq-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10rpx;
+}
+
+.xq-pal-btn {
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: var(--bg-soft);
+  border: 2rpx solid transparent;
+  font-size: 27rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xq-pal-btn.red {
+  color: #B92B20;
+}
+
+.xq-pal-btn.black {
+  color: var(--ink);
+}
+
+.xq-pal-btn.is-remove {
+  font-size: 23rpx;
+  color: var(--error);
+}
+
+.xq-pal-btn.is-active {
+  background: var(--surface-elevated);
+  border-color: var(--apple-blue);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
+}
+
+.xq-editor-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--error-bg);
+}
+
+.xq-editor-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.xq-ed-half {
+  flex: 1;
 }
 
 .xq-log-card {
   padding: 20rpx 24rpx;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 10rpx;
+}
+
+.xq-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xq-cp-jump {
+  height: 52rpx;
+  padding: 0 18rpx;
+  font-size: 21rpx;
 }
 
 .xq-log-list {
@@ -464,9 +590,9 @@
 
 .xq-opt-card {
   padding: 16rpx;
-  border-radius: 18rpx;
-  background: var(--bg);
-  border: 2rpx solid var(--cell-border);
+  border-radius: 20rpx;
+  background: var(--bg-soft);
+  border: 2rpx solid transparent;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -476,8 +602,9 @@
 }
 
 .xq-opt-card.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--surface-elevated);
+  border-color: var(--apple-blue);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.08);
 }
 
 .xq-opt-top {
@@ -512,4 +639,19 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14rpx;
+}
+
+.xq-rules-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 22rpx;
+  background: var(--bg-soft);
+}
+
+.xq-rule-line {
+  font-size: 23rpx;
+  color: var(--ink-muted);
+  line-height: 1.5;
 }

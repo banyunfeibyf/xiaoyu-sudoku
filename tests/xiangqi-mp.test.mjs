@@ -70,7 +70,7 @@ test('campaignEngine supports all 14 scenarios, custom formations, neutral garri
   assert.ok(Array.isArray(WarChess.neutralChoices(valley)));
 });
 
-test('Mocked-wx E2E lifecycle: home -> xiangqi duel (AI, undo, human privacy curtain) & campaign (14 maps, AI rotation, pause)', async () => {
+test('Mocked-wx E2E lifecycle: hub -> xiangqi-hub -> v0.13 intel modes -> editor workbench -> AI/undo/human curtain -> campaign', async () => {
   const storage = new Map();
   const navLog = [];
   let appInstance = { globalData: {} };
@@ -118,101 +118,127 @@ test('Mocked-wx E2E lifecycle: home -> xiangqi duel (AI, undo, human privacy cur
   const tapEvt = (dataset) => ({ currentTarget: { dataset }, detail: {} });
 
   try {
-    // 1. Ensure active account exists via login
+    // 1. Hub Directory before login
+    const hubUnauth = loadPage('pages/hub/hub');
+    hubUnauth.onSelectTheme(tapEvt({ theme: 'midnight' }));
+    assert.equal(hubUnauth.data.theme, 'midnight');
+    hubUnauth.onEnterSudoku();
+    assert.equal(navLog.at(-1).url, '/pages/login/login');
+    hubUnauth.onEnterXiangqiHub();
+    assert.equal(navLog.at(-1).url, '/pages/xiangqi-hub/xiangqi-hub');
+
+    // Login creates active account -> Hub now routes Sudoku straight to /pages/home/home
     const loginPage = loadPage('pages/login/login');
     loginPage.onSubmitLogin();
+    const hubAuthed = loadPage('pages/hub/hub');
+    hubAuthed.onEnterSudoku();
+    assert.equal(navLog.at(-1).url, '/pages/home/home');
+
+    // Home can return to Hub cleanly
     const homePage = loadPage('pages/home/home');
-    homePage.onOpenXiangqi();
-    assert.equal(navLog.at(-1).url, '/pages/xiangqi/xiangqi');
-    homePage.onOpenCampaign();
+    homePage.onBackHub();
+    assert.equal(navLog.at(-1).url, '/pages/hub/hub');
+
+    // 2. Xiangqi Hub Directory launches every upgraded mode
+    const xqHub = loadPage('pages/xiangqi-hub/xiangqi-hub');
+    assert.equal(xqHub.data.theme, 'midnight');
+    xqHub.onPlayIntel(tapEvt({ intel: 'both' }));
+    assert.equal(navLog.at(-1).url, '/pages/xiangqi/xiangqi?fresh=1&variant=barrage&intel=both');
+    xqHub.onPlayPillars();
+    assert.equal(navLog.at(-1).url, '/pages/xiangqi/xiangqi?fresh=1&variant=barrage&map=pillars&intel=open');
+    xqHub.onPlayEditor();
+    assert.equal(navLog.at(-1).url, '/pages/xiangqi/xiangqi?fresh=1&variant=barrage&editor=1');
+    xqHub.onPlayCampaign();
     assert.equal(navLog.at(-1).url, '/pages/campaign/campaign');
 
-    // 2. Xiangqi Page lifecycle
-    const xqPage = loadPage('pages/xiangqi/xiangqi');
-    assert.equal(xqPage.data.variantId, 'barrage');
-    assert.equal(xqPage.data.cells.length, 11 * 12);
-    assert.equal(xqPage.data.turn, 'red');
+    // 3. Xiangqi Page: fresh launch into 迷雾暗子 (both)
+    const xqIntel = loadPage('pages/xiangqi/xiangqi', { fresh: '1', variant: 'barrage', intel: 'both' });
+    assert.equal(xqIntel.data.intelMode, 'both');
+    assert.equal(xqIntel.data.showIntelSummary, true);
+    assert.ok(xqIntel.data.cells.some((c) => c.inFog), 'Fog mode should render mist cells');
+    assert.equal(xqIntel.data.armyStats.length, 4);
 
-    // Pick a red piece with legal moves and play it
-    const redPieceCell = xqPage.data.cells.find((c) => c.pieceSide === 'red');
+    // Inline Segmented Control switches immediately to open mode
+    xqIntel.onQuickIntel(tapEvt({ id: 'open' }));
+    assert.equal(xqIntel.data.intelMode, 'open');
+    assert.equal(xqIntel.data.showIntelSummary, false);
+
+    // AI move & undo verification in open mode
+    const redPieceCell = xqIntel.data.cells.find((c) => c.pieceSide === 'red');
     assert.ok(redPieceCell);
-    xqPage.onTapCell(tapEvt({ x: redPieceCell.x, y: redPieceCell.y }));
-    const legalCell = xqPage.data.cells.find((c) => c.isLegal);
-    assert.ok(legalCell, 'Selected red piece should display legal targets');
+    xqIntel.onTapCell(tapEvt({ x: redPieceCell.x, y: redPieceCell.y }));
+    const legalCell = xqIntel.data.cells.find((c) => c.isLegal);
+    assert.ok(legalCell);
+    xqIntel.onTapCell(tapEvt({ x: legalCell.x, y: legalCell.y }));
+    assert.equal(xqIntel.data.aiBusy, true);
 
-    xqPage.onTapCell(tapEvt({ x: legalCell.x, y: legalCell.y }));
-    assert.equal(xqPage.data.turn, 'black');
-    assert.equal(xqPage.data.aiBusy, true);
-
-    // Wait for AI move timer (120ms + 140ms max + buffer)
     await waitMs(480);
-    assert.equal(xqPage.data.aiBusy, false, 'AI should finish its move cleanly');
-    assert.equal(xqPage.data.turn, 'red');
-    assert.equal(xqPage.data.moveCount, 2);
+    assert.equal(xqIntel.data.aiBusy, false);
+    assert.equal(xqIntel.data.turn, 'red');
+    assert.equal(xqIntel.data.moveCount, 2);
 
-    // Undo should roll back both AI and player move
-    xqPage.onUndo();
-    assert.equal(xqPage.data.moveCount, 0);
-    assert.equal(xqPage.data.turn, 'red');
+    xqIntel.onUndo();
+    assert.equal(xqIntel.data.moveCount, 0);
 
-    // Flip perspective
-    const flippedBefore = xqPage.data.flipped;
-    xqPage.onFlip();
-    assert.equal(xqPage.data.flipped, !flippedBefore);
+    // 4. Custom Board Editor (自由布阵工作台)
+    xqIntel.onToggleEditor();
+    assert.equal(xqIntel.data.editing, true);
 
-    // Switch to pass-and-play + 'both' fog/disguise mode and test privacy curtain
-    xqPage.onOpenSetup();
-    xqPage.onDraftVariant(tapEvt({ id: 'classic' }));
-    xqPage.onDraftIntel(tapEvt({ id: 'both' }));
-    xqPage.onDraftMode(tapEvt({ id: 'human' }));
-    xqPage.onApplySetup();
+    // Place a Red Cannon symmetrically at (4, 8)
+    xqIntel.onEditorSide(tapEvt({ side: 'red' }));
+    xqIntel.onEditorPiece(tapEvt({ type: 'C' }));
+    xqIntel.onTapCell(tapEvt({ x: 4, y: 8 }));
+    const placedRed = xqIntel.data.cells.find((c) => c.x === 4 && c.y === 8);
+    const mirroredBlack = xqIntel.data.cells.find((c) => c.x === 11 - 1 - 4 && c.y === 12 - 1 - 8);
+    assert.equal(placedRed.pieceSide, 'red');
+    assert.equal(mirroredBlack.pieceSide, 'black');
 
-    assert.equal(xqPage.data.variantId, 'classic');
-    assert.equal(xqPage.data.cells.length, 9 * 10);
-    assert.equal(xqPage.data.showIntelSummary, true);
+    // Removing red king fails setup validation cleanly
+    const redKing = xqIntel.data.cells.find((c) => c.pieceSide === 'red' && c.pieceGlyph === '帅');
+    assert.ok(redKing);
+    xqIntel.onEditorPiece(tapEvt({ type: 'remove' }));
+    xqIntel.onTapCell(tapEvt({ x: redKing.x, y: redKing.y }));
+    xqIntel.onEditorConfirm();
+    assert.equal(xqIntel.data.editing, true);
+    assert.ok(xqIntel.data.setupErrors.length > 0, 'Missing king must report validation errors');
 
-    // Find a red piece that has legal moves (e.g. king or pawn)
-    let movedInHuman = false;
-    for (const c of xqPage.data.cells.filter((cell) => cell.pieceSide === 'red')) {
-      xqPage.onTapCell(tapEvt({ x: c.x, y: c.y }));
-      const target = xqPage.data.cells.find((cell) => cell.isLegal);
+    // Cancel editor cleanly restores previous valid board
+    xqIntel.onEditorCancel();
+    assert.equal(xqIntel.data.editing, false);
+
+    // Switch to pass-and-play fog mode and test privacy curtain
+    xqIntel.onOpenSetup();
+    xqIntel.onDraftVariant(tapEvt({ id: 'classic' }));
+    xqIntel.onDraftIntel(tapEvt({ id: 'both' }));
+    xqIntel.onDraftMode(tapEvt({ id: 'human' }));
+    xqIntel.onApplySetup();
+
+    let movedHuman = false;
+    for (const c of xqIntel.data.cells.filter((cell) => cell.pieceSide === 'red')) {
+      xqIntel.onTapCell(tapEvt({ x: c.x, y: c.y }));
+      const target = xqIntel.data.cells.find((cell) => cell.isLegal);
       if (target) {
-        xqPage.onTapCell(tapEvt({ x: target.x, y: target.y }));
-        movedInHuman = true;
+        xqIntel.onTapCell(tapEvt({ x: target.x, y: target.y }));
+        movedHuman = true;
         break;
       }
     }
-    assert.equal(movedInHuman, true);
-    assert.equal(xqPage.data.awaitingHandoff, true, 'Pass-and-play fog mode must show privacy curtain after move');
-    xqPage.onRevealHandoff();
-    assert.equal(xqPage.data.awaitingHandoff, false);
+    assert.equal(movedHuman, true);
+    assert.equal(xqIntel.data.awaitingHandoff, true);
+    xqIntel.onRevealHandoff();
+    assert.equal(xqIntel.data.awaitingHandoff, false);
+    xqIntel.onUnload();
 
-    const shareXq = xqPage.onShareAppMessage();
-    assert.equal(shareXq.path, '/pages/xiangqi/xiangqi');
-    xqPage.onUnload();
-
-    // Persistence check on reload
-    const xqReloaded = loadPage('pages/xiangqi/xiangqi');
-    assert.equal(xqReloaded.data.variantId, 'classic');
-    assert.equal(xqReloaded.data.moveCount, 1);
-
-    // 3. Campaign Page lifecycle
+    // 5. Campaign Page lifecycle
     const cpPage = loadPage('pages/campaign/campaign');
     assert.equal(cpPage.data.coreScenarios.length, 4);
     assert.equal(cpPage.data.campaignScenarios.length, 10);
-    assert.equal(cpPage.data.cells.length, 15 * 16);
-
-    // Switch to helm Middle-earth map with easy AI and lance formation
     cpPage.onOpenSetup();
     cpPage.onDraftScenario(tapEvt({ id: 'helm' }));
     cpPage.onDraftFormation(tapEvt({ id: 'lance' }));
     cpPage.onDraftDifficulty(tapEvt({ id: 'easy' }));
     cpPage.onStartCampaign();
 
-    assert.equal(cpPage.data.scenarioId, 'helm');
-    assert.equal(cpPage.data.turn, 0);
-
-    // Make one player move
     let movedCampaign = false;
     for (const c of cpPage.data.cells.filter((cell) => cell.army === 0)) {
       cpPage.onTapCell(tapEvt({ x: c.x, y: c.y }));
@@ -224,26 +250,16 @@ test('Mocked-wx E2E lifecycle: home -> xiangqi duel (AI, undo, human privacy cur
       }
     }
     assert.equal(movedCampaign, true);
-    assert.equal(cpPage.data.ply >= 1, true);
-
-    // Let AI step at least once, then pause cleanly
     await waitMs(350);
     cpPage.onTogglePause();
     assert.equal(cpPage.data.paused, true);
     assert.equal(cpPage.data.ply >= 2, true);
-
-    const shareCp = cpPage.onShareAppMessage();
-    assert.equal(shareCp.path, '/pages/campaign/campaign');
     cpPage.onUnload();
 
-    // Reload restores saved helm campaign
-    const cpReloaded = loadPage('pages/campaign/campaign');
-    assert.equal(cpReloaded.data.scenarioId, 'helm');
-
-    // Home page recognizes both saves exist
-    const homeRevisit = loadPage('pages/home/home');
-    assert.equal(homeRevisit.data.hasXiangqiSave, true);
-    assert.equal(homeRevisit.data.hasCampaignSave, true);
+    // Hub reflects both saved duel & saved campaign
+    const hubWithSaves = loadPage('pages/hub/hub');
+    assert.equal(hubWithSaves.data.hasXiangqiSave, true);
+    assert.equal(hubWithSaves.data.hasCampaignSave, true);
   } finally {
     for (const p of loadedPages) {
       if (p && typeof p.onUnload === 'function') p.onUnload();

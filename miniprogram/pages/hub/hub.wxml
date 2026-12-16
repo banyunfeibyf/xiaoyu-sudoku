@@ -1,0 +1,80 @@
+<view class="page theme-{{theme}} hub-page">
+  <view class="hub-header">
+    <view class="hub-title-col">
+      <text class="apple-kicker">ARCADE · 精选离线游戏馆</text>
+      <text class="apple-h1">游艺馆</text>
+    </view>
+    <view class="theme-dots">
+      <view
+        wx:for="{{themes}}"
+        wx:key="id"
+        class="theme-dot dot-{{item.id}} {{item.id === theme ? 'is-active' : ''}}"
+        data-theme="{{item.id}}"
+        bindtap="onSelectTheme"
+      ></view>
+    </view>
+  </view>
+
+  <!-- Card 1: 小于数独 -->
+  <view class="card hub-hero hub-hero-light" hover-class="hub-card-hover" bindtap="onEnterSudoku">
+    <view class="hub-hero-top">
+      <view class="hub-emblem hub-emblem-sudoku">
+        <text class="em-d">5</text><text class="em-d em-dim">·</text><text class="em-d">8</text>
+        <text class="em-d em-dim">·</text><text class="em-d em-core">9</text><text class="em-d em-dim">·</text>
+        <text class="em-d">3</text><text class="em-d em-dim">·</text><text class="em-d">1</text>
+      </view>
+      <view class="hub-pill-stack">
+        <text class="pill">{{sudokuBadge}}</text>
+        <text wx:if="{{hasSudokuResume}}" class="pill pill-gold">有未完对局</text>
+      </view>
+    </view>
+
+    <view class="hub-hero-body">
+      <text class="apple-kicker">LOGIC · 逻辑美学</text>
+      <text class="hub-hero-title">小于数独</text>
+      <text class="hub-hero-desc">{{sudokuSub}}</text>
+    </view>
+
+    <view class="hub-hero-foot">
+      <text class="hub-foot-note">支持 3000+ 荣誉起点 · 跨端同步码</text>
+      <view class="apple-btn-dark hub-go-pill">
+        <text>进入数独 →</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Card 2: 炮火象棋 · 升级版 -->
+  <view class="hub-hero hub-hero-dark" hover-class="hub-card-hover" bindtap="onEnterXiangqiHub">
+    <view class="hub-hero-top">
+      <view class="hub-emblem hub-emblem-xiangqi">
+        <text class="xq-seal">炮</text>
+      </view>
+      <view class="hub-pill-stack">
+        <text class="hub-dark-badge">{{xiangqiBadge}}</text>
+        <text wx:if="{{hasCampaignSave}}" class="hub-gold-badge">战役存档中</text>
+      </view>
+    </view>
+
+    <view class="hub-hero-body">
+      <text class="hub-dark-kicker">STRATEGY · 战术试验场 v0.13</text>
+      <text class="hub-dark-title">炮火象棋</text>
+      <text class="hub-dark-desc">{{xiangqiSub}}</text>
+    </view>
+
+    <view class="hub-tag-row">
+      <text class="hub-tag">迷雾暗子</text>
+      <text class="hub-tag">5 大棋盘</text>
+      <text class="hub-tag">自由布阵</text>
+      <text class="hub-tag">14 关战役</text>
+    </view>
+
+    <view class="hub-hero-foot">
+      <text class="hub-dark-foot">点击打开玩法目录</text>
+      <view class="hub-light-pill">
+        <text>选择玩法 →</text>
+      </view>
+    </view>
+  </view>
+
+  <text class="hub-footer">纯本地离线原生内核 · 所有对局与存档仅保存在本机</text>
+</view>

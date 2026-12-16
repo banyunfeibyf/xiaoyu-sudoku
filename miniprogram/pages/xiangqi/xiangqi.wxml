@@ -1,11 +1,12 @@
 <view class="page theme-{{theme}} xq-page">
-  <!-- Top HUD -->
+  <!-- Apple Clean HUD -->
   <view class="card xq-hud">
     <view class="xq-hud-top">
       <view class="xq-title-wrap">
         <view class="xq-title-row">
           <text class="xq-title">{{variantName}}</text>
-          <text class="pill pill-accent">{{intelLabel}}</text>
+          <text class="pill">{{variantDim}}</text>
+          <text wx:if="{{mapId === 'pillars'}}" class="pill pill-gold">双柱</text>
         </view>
         <view class="xq-turn-row">
           <view class="xq-turn-dot {{turn === 'black' ? 'is-black' : 'is-red'}}"></view>
@@ -13,8 +14,26 @@
           <text class="xq-move-count">· 第 {{moveCount + 1}} 手</text>
         </view>
       </view>
-      <button class="btn-secondary xq-campaign-link" bindtap="onGoCampaign">孤山远征</button>
+      <view class="xq-hud-btns">
+        <button class="apple-btn-glass xq-mini-pill" bindtap="onOpenRules">说明</button>
+        <button class="apple-btn-dark xq-mini-pill" bindtap="onOpenSetup">切换玩法</button>
+      </view>
     </view>
+
+    <!-- Inline iOS Segmented Control for Intel Mode -->
+    <view class="segmented xq-intel-seg">
+      <button
+        wx:for="{{intelOptions}}"
+        wx:key="id"
+        class="segmented-item xq-seg-item {{item.id === intelMode ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onQuickIntel"
+      >
+        {{item.name}}
+      </button>
+    </view>
+
+    <text wx:if="{{intelNote}}" class="xq-intel-note">{{intelNote}}</text>
 
     <view wx:if="{{bannerText}}" class="xq-banner {{isOver ? 'is-win' : 'is-check'}}">
       <text>{{bannerText}}</text>
@@ -24,15 +43,25 @@
     </view>
   </view>
 
-  <!-- Intel Summary (for Fog/Disguise modes) -->
-  <view wx:if="{{showIntelSummary && intelSummary}}" class="card xq-intel-card">
-    <view class="xq-intel-row">
-      <text class="xq-intel-title">战场情报 · 己方潜伏 {{intelSummary.ownDisguisedTotal}} 枚</text>
-      <text class="xq-intel-counts">敌在场 {{intelSummary.enemyAlive}} · 可见 {{intelSummary.enemyVisible}} · 雾区 {{intelSummary.enemyInFog}}</text>
+  <!-- Live Material & Intel Strip -->
+  <view class="card xq-intel-card">
+    <view class="xq-army-strip">
+      <view wx:for="{{armyStats}}" wx:key="type" class="xq-army-chip">
+        <text class="xq-cnt-red">{{item.red}}</text>
+        <text class="xq-cnt-lbl">{{item.label}}</text>
+        <text class="xq-cnt-black">{{item.black}}</text>
+      </view>
     </view>
-    <view wx:if="{{intelPoolChips.length > 0}}" class="xq-intel-chips">
-      <text class="xq-chip-lead">敌暗子残池：</text>
-      <text wx:for="{{intelPoolChips}}" wx:key="*this" class="pill">{{item}}</text>
+
+    <view wx:if="{{showIntelSummary && intelSummary}}" class="xq-intel-detail">
+      <view class="xq-intel-row">
+        <text class="xq-intel-title">己方潜伏 {{intelSummary.ownDisguisedTotal}} 枚</text>
+        <text class="xq-intel-counts">敌在场 {{intelSummary.enemyAlive}} · 可见 {{intelSummary.enemyVisible}} · 雾区 {{intelSummary.enemyInFog}}</text>
+      </view>
+      <view wx:if="{{intelPoolChips.length > 0}}" class="xq-intel-chips">
+        <text class="xq-chip-lead">敌暗子残池：</text>
+        <text wx:for="{{intelPoolChips}}" wx:key="*this" class="pill">{{item}}</text>
+      </view>
     </view>
   </view>
 
@@ -89,17 +118,57 @@
 
   <text class="xq-hint">{{hintLine}}</text>
 
+  <!-- Custom Board Editor Workbench -->
+  <view wx:if="{{editing}}" class="card xq-editor-card">
+    <view class="xq-editor-head">
+      <text class="xq-editor-title">自由布阵工作台</text>
+      <view class="segmented xq-side-seg">
+        <button class="segmented-item {{paletteSide === 'red' ? 'is-active' : ''}}" data-side="red" bindtap="onEditorSide">红方</button>
+        <button class="segmented-item {{paletteSide === 'black' ? 'is-active' : ''}}" data-side="black" bindtap="onEditorSide">黑方</button>
+      </view>
+    </view>
+
+    <view class="xq-palette-grid">
+      <button
+        wx:for="{{paletteItems}}"
+        wx:key="type"
+        class="xq-pal-btn {{paletteType === item.type ? 'is-active' : ''}} {{item.type === 'remove' ? 'is-remove' : paletteSide}}"
+        data-type="{{item.type}}"
+        bindtap="onEditorPiece"
+      >
+        {{item.label}}
+      </button>
+    </view>
+
+    <view class="check-row">
+      <text>同步中心镜像布置另一方</text>
+      <switch checked="{{mirrorEdit}}" color="#0071E3" bindchange="onToggleMirror" />
+    </view>
+
+    <view wx:if="{{setupErrors.length > 0}}" class="xq-editor-errors">
+      <text wx:for="{{setupErrors}}" wx:key="*this" class="error-text">• {{item}}</text>
+    </view>
+
+    <view class="xq-editor-actions">
+      <button class="btn-secondary xq-ed-half" bindtap="onEditorCancel">取消布阵</button>
+      <button class="btn-primary xq-ed-half" hover-class="btn-primary-hover" bindtap="onEditorConfirm">校验并开始对局</button>
+    </view>
+  </view>
+
   <!-- Action Dock -->
-  <view class="xq-actions">
+  <view wx:if="{{!editing}}" class="xq-actions">
     <button class="btn-secondary xq-act-btn {{!canUndo ? 'is-disabled' : ''}}" disabled="{{!canUndo}}" bindtap="onUndo">悔棋</button>
     <button class="btn-secondary xq-act-btn" bindtap="onFlip">翻转</button>
+    <button class="btn-secondary xq-act-btn" bindtap="onToggleEditor">自由布阵</button>
     <button class="btn-secondary xq-act-btn" bindtap="onRestart">重开</button>
-    <button class="btn-primary xq-act-btn xq-setup-btn" hover-class="btn-primary-hover" bindtap="onOpenSetup">棋盘与玩法</button>
   </view>
 
   <!-- Recent Moves -->
-  <view wx:if="{{recentMoves.length > 0}}" class="card xq-log-card">
-    <text class="field-label">近期着法记录</text>
+  <view wx:if="{{!editing && recentMoves.length > 0}}" class="card xq-log-card">
+    <view class="xq-log-head">
+      <text class="field-label">近期着法记录</text>
+      <button class="apple-btn-glass xq-cp-jump" bindtap="onGoCampaign">孤山远征战役 →</button>
+    </view>
     <view class="xq-log-list">
       <text wx:for="{{recentMoves}}" wx:key="*this" class="xq-log-item">{{item}}</text>
     </view>
@@ -108,13 +177,14 @@
   <!-- Setup Bottom Sheet -->
   <view wx:if="{{showSetup}}" class="modal-backdrop" bindtap="onCloseSetup">
     <view class="modal-sheet" catchtap="onNoop">
+      <view class="sheet-grabber"></view>
       <view class="modal-header">
-        <text class="modal-title">炮火象棋 · 规则与战局设置</text>
+        <text class="modal-title">切换棋盘、阵型与对手</text>
         <button class="modal-close" bindtap="onCloseSetup">×</button>
       </view>
 
       <view>
-        <text class="field-label">棋盘变体</text>
+        <text class="field-label">五大扩展棋盘</text>
         <view class="xq-opt-grid">
           <button
             wx:for="{{variants}}"
@@ -142,7 +212,7 @@
             data-id="{{item.id}}"
             bindtap="onDraftIntel"
           >
-            {{item.name}}
+            {{item.short}}
           </button>
         </view>
       </view>
@@ -165,16 +235,8 @@
         <view>
           <text class="field-label">对弈模式</text>
           <view class="xq-pill-grid">
-            <button
-              class="diff-pill {{draftMode === 'ai' ? 'is-active' : ''}}"
-              data-id="ai"
-              bindtap="onDraftMode"
-            >人机</button>
-            <button
-              class="diff-pill {{draftMode === 'human' ? 'is-active' : ''}}"
-              data-id="human"
-              bindtap="onDraftMode"
-            >同屏双人</button>
+            <button class="diff-pill {{draftMode === 'ai' ? 'is-active' : ''}}" data-id="ai" bindtap="onDraftMode">人机</button>
+            <button class="diff-pill {{draftMode === 'human' ? 'is-active' : ''}}" data-id="human" bindtap="onDraftMode">同屏双人</button>
           </view>
         </view>
       </view>
@@ -212,6 +274,24 @@
       <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onApplySetup">
         应用设置并开新局
       </button>
+    </view>
+  </view>
+
+  <!-- Concise Rules Sheet -->
+  <view wx:if="{{showRules}}" class="modal-backdrop" bindtap="onCloseRules">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="sheet-grabber"></view>
+      <view class="modal-header">
+        <text class="modal-title">v0.13 情报战与规则速览</text>
+        <button class="modal-close" bindtap="onCloseRules">×</button>
+      </view>
+      <view class="xq-rules-box">
+        <text class="xq-rule-line">• 暗子潜伏：每方 6 子混洗伪装（车马炮各 1 + 3 兵），走兵步保持隐藏，吃子/非兵步/将军立即现形。</text>
+        <text class="xq-rule-line">• 战争迷雾：马与过河兵拥有 5×5 侦察视野，车炮看至首个阻挡子；迷雾中不限将步，吃敌将即胜。</text>
+        <text class="xq-rule-line">• 双柱炮台：中央对称两石柱不可落子，但双方炮可隔柱打击。</text>
+        <text class="xq-rule-line">• 自由布阵：支持增删棋子与中心镜像校验，自定义残局后直接开战。</text>
+      </view>
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onCloseRules">继续对弈</button>
     </view>
   </view>
 </view>

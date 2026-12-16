@@ -1,0 +1,287 @@
+.xh-page {
+  padding: 28rpx 30rpx 56rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.xh-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 4rpx;
+}
+
+.xh-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.xh-hover {
+  transform: scale(0.985);
+  opacity: 0.94;
+}
+
+.xh-resume-card {
+  padding: 24rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.xh-resume-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.xh-resume-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.xh-resume-sub {
+  font-size: 23rpx;
+  color: var(--ink-muted);
+}
+
+.xh-resume-btn {
+  height: 64rpx;
+  padding: 0 28rpx;
+  flex-shrink: 0;
+}
+
+/* Featured Dark Card for Fog & Disguise */
+.xh-intel-hero {
+  border-radius: 40rpx;
+  padding: 34rpx 32rpx;
+  background: linear-gradient(155deg, #16181D 0%, #242B35 100%);
+  color: #F5F5F7;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  box-shadow: 0 20rpx 48rpx rgba(0, 0, 0, 0.2);
+}
+
+.xh-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.xh-new-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #0A84FF;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.xh-sub-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.xh-hero-title {
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: -0.4rpx;
+  color: #FFFFFF;
+}
+
+.xh-hero-desc {
+  font-size: 24rpx;
+  color: rgba(245, 245, 247, 0.78);
+  line-height: 1.5;
+}
+
+.xh-hero-cta {
+  width: 100%;
+  height: 82rpx;
+  border-radius: 22rpx;
+  background: #F5F5F7;
+  color: #1D1D1F;
+  font-size: 27rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xh-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10rpx;
+}
+
+.xh-quick-chip {
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  color: #F5F5F7;
+  font-size: 22rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Campaign Card */
+.xh-campaign-hero {
+  padding: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  background: linear-gradient(155deg, var(--surface) 0%, var(--gold-soft) 100%);
+}
+
+.xh-cp-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.xh-cp-title {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.xh-cp-desc {
+  font-size: 24rpx;
+  color: var(--ink-muted);
+  line-height: 1.48;
+}
+
+.xh-cp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-top: 4rpx;
+}
+
+.xh-cp-status {
+  font-size: 22rpx;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.xh-cp-go {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.xh-section-head {
+  padding: 6rpx 4rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.xh-section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.xh-variant-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.xh-var-card {
+  padding: 24rpx;
+  border-radius: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.xh-var-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+
+.xh-var-name {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.xh-var-desc {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  flex: 1;
+}
+
+.xh-var-go {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--apple-blue);
+}
+
+.xh-tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.xh-tool-card {
+  padding: 24rpx;
+  border-radius: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.xh-tool-title {
+  font-size: 29rpx;
+  font-weight: 700;
+}
+
+.xh-tool-desc {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.xh-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.xh-rule-item {
+  padding: 16rpx 18rpx;
+  border-radius: 20rpx;
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.xh-rule-h {
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.xh-rule-p {
+  font-size: 23rpx;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}

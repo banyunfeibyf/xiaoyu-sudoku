@@ -18,7 +18,9 @@ test('Mini Program manifest, pages, and WXML integrity checks pass', () => {
   const projCfg = JSON.parse(fs.readFileSync(path.join(MP_ROOT, 'project.config.json'), 'utf8'));
   const appJson = JSON.parse(fs.readFileSync(path.join(MP_ROOT, 'app.json'), 'utf8'));
   assert.equal(projCfg.compileType, 'miniprogram');
-  assert.ok(Array.isArray(appJson.pages) && appJson.pages.length === 5);
+  assert.ok(Array.isArray(appJson.pages) && appJson.pages.length === 7);
+  assert.equal(appJson.pages[0], 'pages/hub/hub');
+  assert.equal(appJson.pages.includes('pages/xiangqi-hub/xiangqi-hub'), true);
   assert.equal(appJson.pages.includes('pages/xiangqi/xiangqi'), true);
   assert.equal(appJson.pages.includes('pages/campaign/campaign'), true);
 

@@ -7,8 +7,8 @@
         <text class="cp-title">{{scenarioName}}</text>
       </view>
       <view class="cp-top-btns">
-        <button class="btn-secondary cp-mini-btn" bindtap="onGoXiangqi">单挑象棋</button>
-        <button class="btn-primary cp-mini-btn cp-pick-btn" hover-class="btn-primary-hover" bindtap="onOpenSetup">14 关战役</button>
+        <button class="apple-btn-glass cp-mini-btn" bindtap="onGoXiangqi">单挑象棋</button>
+        <button class="apple-btn-dark cp-mini-btn cp-pick-btn" bindtap="onOpenSetup">14 关战役</button>
       </view>
     </view>
 
@@ -89,6 +89,7 @@
   <!-- 14-Scenario Selection Modal -->
   <view wx:if="{{showSetup}}" class="modal-backdrop" bindtap="onCloseSetup">
     <view class="modal-sheet" catchtap="onNoop">
+      <view class="sheet-grabber"></view>
       <view class="modal-header">
         <text class="modal-title">孤山远征 · 14 关全战役</text>
         <button class="modal-close" bindtap="onCloseSetup">×</button>

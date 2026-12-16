@@ -1,6 +1,6 @@
 const WarChess = require('../../engine/campaignEngine');
 const { getActiveAccount } = require('../../utils/store');
-const { applyNavTheme, haptic } = require('../../utils/themes');
+const { applyNavTheme, getSavedTheme, haptic } = require('../../utils/themes');
 
 const SAVE_KEY = 'xiaoyu_campaign_save_v1';
 
@@ -133,7 +133,7 @@ Page({
 
   _syncTheme() {
     const acc = getActiveAccount();
-    const theme = (acc && acc.theme) || 'ivory';
+    const theme = getSavedTheme(acc);
     const hapticEnabled = acc ? acc.hapticEnabled !== false : true;
     applyNavTheme(theme);
     this.setData({ theme, hapticEnabled });

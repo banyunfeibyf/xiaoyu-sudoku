@@ -9,7 +9,7 @@ const {
   logoutAccount,
   updateAccount,
 } = require('../../utils/store');
-const { THEMES, applyNavTheme, formatTime } = require('../../utils/themes');
+const { THEMES, applyNavTheme, formatTime, saveUiTheme } = require('../../utils/themes');
 
 const VARIANT_DESCS = {
   classic: '纯逻辑唯一解，涵盖区块排除、数对、X-Wing 与摩天楼等高阶技巧。',
@@ -42,8 +42,6 @@ Page({
     todayDoneText: '',
     todayDone: false,
     resumeInfo: null,
-    hasXiangqiSave: false,
-    hasCampaignSave: false,
     showCalendar: false,
     calendarYear: 2026,
     calendarMonth: 12,
@@ -108,20 +106,9 @@ Page({
       };
     }
 
-    let hasXiangqiSave = false;
-    let hasCampaignSave = false;
-    if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
-      try {
-        hasXiangqiSave = Boolean(wx.getStorageSync('xiaoyu_xiangqi_save_v1'));
-        hasCampaignSave = Boolean(wx.getStorageSync('xiaoyu_campaign_save_v1'));
-      } catch (_) {}
-    }
-
     this.setData({
       theme: account.theme,
       account,
-      hasXiangqiSave,
-      hasCampaignSave,
       selectedDifficulty: activeDiffObj.id,
       availableDiffs,
       variantDesc: VARIANT_DESCS[v],
@@ -150,6 +137,7 @@ Page({
     const theme = e.currentTarget.dataset.theme;
     const acc = this.data.account;
     if (!acc) return;
+    saveUiTheme(theme);
     applyNavTheme(theme);
     const next = updateAccount(acc.id, { theme });
     this.setData({
@@ -183,6 +171,10 @@ Page({
 
   onResumeGame() {
     wx.navigateTo({ url: '/pages/game/game?resume=1' });
+  },
+
+  onBackHub() {
+    wx.reLaunch({ url: '/pages/hub/hub' });
   },
 
   onOpenXiangqi() {

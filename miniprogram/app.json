@@ -1,5 +1,7 @@
 {
   "pages": [
+    "pages/hub/hub",
+    "pages/xiangqi-hub/xiangqi-hub",
     "pages/login/login",
     "pages/home/home",
     "pages/game/game",
@@ -7,10 +9,10 @@
     "pages/campaign/campaign"
   ],
   "window": {
-    "navigationBarTitleText": "小于数独",
-    "navigationBarBackgroundColor": "#FAF6F0",
+    "navigationBarTitleText": "游艺馆",
+    "navigationBarBackgroundColor": "#F5F5F7",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#FAF6F0",
+    "backgroundColor": "#F5F5F7",
     "backgroundTextStyle": "dark"
   },
   "style": "v2",

@@ -1,0 +1,134 @@
+<view class="page theme-{{theme}} xh-page">
+  <view class="xh-header">
+    <view class="xh-title-col">
+      <text class="apple-kicker">XIANGQI · v0.13 升级全览</text>
+      <text class="apple-h1">炮火象棋</text>
+    </view>
+    <button class="apple-btn-glass" bindtap="onOpenRules">玩法说明</button>
+  </view>
+
+  <!-- Resume Strip if active saves exist -->
+  <view wx:if="{{duelResume}}" class="card xh-resume-card" hover-class="xh-hover" bindtap="onResumeDuel">
+    <view class="xh-resume-meta">
+      <text class="apple-kicker">继续上局对弈</text>
+      <text class="xh-resume-title">{{duelResume.title}}</text>
+      <text class="xh-resume-sub">{{duelResume.sub}}</text>
+    </view>
+    <view class="apple-btn-dark xh-resume-btn">
+      <text>继续</text>
+    </view>
+  </view>
+
+  <!-- Featured Hero 1: 迷雾暗子情报战 (v0.13) -->
+  <view class="xh-intel-hero">
+    <view class="xh-hero-badges">
+      <text class="xh-new-pill">v0.13 核心升级</text>
+      <text class="xh-sub-pill">暗子潜伏 + 战争迷雾</text>
+    </view>
+    <text class="xh-hero-title">迷雾暗子情报战</text>
+    <text class="xh-hero-desc">每方开局 6 枚重子混洗伪装为暗子，走兵步保持隐身，吃子或非兵步立即破隐现形！叠加战争迷雾、马与过河兵 5×5 侦察及残池推理。</text>
+
+    <button class="xh-hero-cta" hover-class="xh-hover" data-intel="both" bindtap="onPlayIntel">
+      立即开战 · 迷雾暗子（完整方案 C） →
+    </button>
+
+    <view class="xh-quick-row">
+      <button class="xh-quick-chip" data-intel="disguise" bindtap="onPlayIntel">仅暗子潜伏</button>
+      <button class="xh-quick-chip" data-intel="fog" bindtap="onPlayIntel">仅战争迷雾</button>
+      <button class="xh-quick-chip" bindtap="onPlayPassAndPlay">同屏双人盲战</button>
+    </view>
+  </view>
+
+  <!-- Featured Hero 2: 孤山远征 · 14 关战役 -->
+  <view class="card xh-campaign-hero" hover-class="xh-hover" bindtap="onPlayCampaign">
+    <view class="xh-cp-top">
+      <view>
+        <text class="apple-kicker">CAMPAIGN · v0.12 多军协同</text>
+        <text class="xh-cp-title">孤山远征 · 14 关全战役</text>
+      </view>
+      <text class="pill pill-gold">{{campaignResume ? '继续征途' : '14 关全收录'}}</text>
+    </view>
+    <text class="xh-cp-desc">4 关经典山河协同（含独立中立守军）+ 10 关中土史诗改编 · 3 套突击阵形 · 盟军协同与 5 档 AI</text>
+    <view class="xh-cp-foot">
+      <text class="xh-cp-status">{{campaignResume ? campaignResume.title + ' · ' + campaignResume.sub : '铁骑冲城 / 群狼奔袭 / 雷火连营'}}</text>
+      <view class="xh-cp-go">
+        <text>{{campaignResume ? '继续战役 →' : '进入战役 →'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 五大扩展棋盘 -->
+  <view class="xh-section-head">
+    <text class="apple-kicker">VARIANTS · 选择战场</text>
+    <text class="xh-section-title">五大扩展棋盘</text>
+  </view>
+
+  <view class="xh-variant-grid">
+    <view
+      wx:for="{{variants}}"
+      wx:key="id"
+      class="card xh-var-card"
+      hover-class="xh-hover"
+      data-variant="{{item.id}}"
+      bindtap="onPlayVariant"
+    >
+      <view class="xh-var-top">
+        <text class="xh-var-name">{{item.name}}</text>
+        <text class="pill">{{item.dim}}</text>
+      </view>
+      <text class="xh-var-desc">{{item.desc}}</text>
+      <text class="xh-var-go">开局 →</text>
+    </view>
+  </view>
+
+  <!-- Section: 特色规则与工作台 -->
+  <view class="xh-section-head">
+    <text class="apple-kicker">LAB · 地形与自定义</text>
+    <text class="xh-section-title">特色战法与布阵</text>
+  </view>
+
+  <view class="xh-tools-grid">
+    <view class="card xh-tool-card" hover-class="xh-hover" bindtap="onPlayPillars">
+      <text class="apple-kicker">PILLARS MAP</text>
+      <text class="xh-tool-title">双柱炮台</text>
+      <text class="xh-tool-desc">中央对称双石柱阻挡通路，亦可作隔山打牛天然炮架</text>
+      <text class="xh-var-go">立即体验 →</text>
+    </view>
+    <view class="card xh-tool-card" hover-class="xh-hover" bindtap="onPlayEditor">
+      <text class="apple-kicker">SETUP LAB</text>
+      <text class="xh-tool-title">自由布阵</text>
+      <text class="xh-tool-desc">自由放置或移除棋子，支持红黑中心镜像并校验开局</text>
+      <text class="xh-var-go">打开工作台 →</text>
+    </view>
+  </view>
+
+  <!-- Rules Sheet -->
+  <view wx:if="{{showRules}}" class="modal-backdrop" bindtap="onCloseRules">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="sheet-grabber"></view>
+      <view class="modal-header">
+        <text class="modal-title">炮火象棋 · 升级玩法说明</text>
+        <button class="modal-close" bindtap="onCloseRules">×</button>
+      </view>
+      <view class="xh-rules-list">
+        <view class="xh-rule-item">
+          <text class="xh-rule-h">1. 暗子潜伏</text>
+          <text class="xh-rule-p">开局每方 1 车 1 马 1 炮 + 3 兵混洗为「暗子」，对敌显示「暗」。走单步兵步保持潜伏；吃子、走非兵步（跳马、退走、直行多格）或将军立即破隐现形。</text>
+        </view>
+        <view class="xh-rule-item">
+          <text class="xh-rule-h">2. 战争迷雾与推理池</text>
+          <text class="xh-rule-p">仅见九宫、石柱与己方周边；马与过河兵具备 5×5 侦察视野，车炮看至首个阻挡子。迷雾暗子模式配备实时「敌暗子残池」计数，吃掉敌将即获胜。</text>
+        </view>
+        <view class="xh-rule-item">
+          <text class="xh-rule-h">3. 双柱炮台与自由布阵</text>
+          <text class="xh-rule-p">双柱地图在战场设两座固定石柱，不能落子但可充当炮架；自由布阵支持一键红黑对称摆放、增减车马炮兵，校验合法后直接开战。</text>
+        </view>
+        <view class="xh-rule-item">
+          <text class="xh-rule-h">4. 孤山远征 · 14 关战役</text>
+          <text class="xh-rule-p">15×16 大战盘协同盟军对抗双敌（含 10 关中土改编地图与三桥中立守军），支持自选突击阵形、盟军风格与 5 档 AI。</text>
+        </view>
+      </view>
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onCloseRules">我知道了</button>
+    </view>
+  </view>
+</view>
