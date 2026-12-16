@@ -1,0 +1,27 @@
+{
+  "description": "小于数独 - 微信小程序原生版",
+  "packOptions": {
+    "ignore": [
+      { "value": "scripts", "type": "folder" },
+      { "value": "DEPLOY_WECHAT.md", "type": "file" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "2.32.3",
+  "appid": "touristappid",
+  "projectname": "xiaoyu-sudoku",
+  "condition": {}
+}

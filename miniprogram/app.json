@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/game/game"
+  ],
+  "window": {
+    "navigationBarTitleText": "小于数独",
+    "navigationBarBackgroundColor": "#FAF6F0",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FAF6F0",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

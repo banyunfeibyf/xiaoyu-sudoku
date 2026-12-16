@@ -1,0 +1,226 @@
+<view class="page theme-{{theme}} home-page">
+  <view class="home-header">
+    <view class="home-greeting-wrap">
+      <text class="home-brand-mini">小于数独 · XIAOYU SUDOKU</text>
+      <view class="home-greeting-row">
+        <text class="home-greeting">你好，{{account.name}}</text>
+        <text wx:if="{{account.honorStart3000}}" class="pill pill-gold">3000+ 逻辑大师</text>
+      </view>
+    </view>
+    <view class="home-header-actions">
+      <view class="theme-dots">
+        <view
+          wx:for="{{themes}}"
+          wx:key="id"
+          class="theme-dot dot-{{item.id}} {{item.id === theme ? 'is-active' : ''}}"
+          data-theme="{{item.id}}"
+          bindtap="onSelectTheme"
+        ></view>
+      </view>
+      <button class="icon-btn" bindtap="onOpenSettings" aria-label="设置">⚙</button>
+    </view>
+  </view>
+
+  <view wx:if="{{resumeInfo}}" class="card resume-card">
+    <view class="resume-meta">
+      <text class="resume-title">继续上次进度 · {{resumeInfo.variantLabel}}</text>
+      <text class="resume-sub">{{resumeInfo.sub}} · 已用时 {{resumeInfo.timeText}}</text>
+    </view>
+    <button class="btn-primary resume-btn" hover-class="btn-primary-hover" bindtap="onResumeGame">
+      继续
+    </button>
+  </view>
+
+  <view class="card daily-card">
+    <view class="daily-left">
+      <view class="daily-date-box">
+        <text class="daily-date-month">{{todayMonth}}月</text>
+        <text class="daily-date-day">{{todayDay}}</text>
+      </view>
+      <view class="resume-meta">
+        <text class="resume-title">每日挑战 · {{todayDone ? '今日已打卡 ✓' : '今日新题待解'}}</text>
+        <text class="resume-sub">{{todayDoneText}}</text>
+      </view>
+    </view>
+    <view class="daily-actions">
+      <button class="icon-btn" bindtap="onOpenCalendar">📅</button>
+      <button class="btn-secondary daily-go-btn" data-date="{{todayKey}}" bindtap="onStartDaily">
+        {{todayDone ? '再刷一次' : '去挑战'}}
+      </button>
+    </view>
+  </view>
+
+  <view class="card mode-card">
+    <view class="mode-tabs">
+      <button
+        wx:for="{{variantTabs}}"
+        wx:key="id"
+        class="mode-tab {{item.id === selectedVariant ? 'is-active' : ''}}"
+        data-variant="{{item.id}}"
+        bindtap="onSelectVariant"
+      >
+        {{item.label}}
+      </button>
+    </view>
+
+    <view class="mode-desc-row">
+      <text class="mode-level-title">{{variantLabel}} · 第 {{displayLevel}} 关</text>
+      <text class="pill">
+        {{selectedVariant === 'classic' && account.honorStart3000 ? '本机通关 ' + clearedCount : '已通 ' + clearedCount + ' 关'}}
+      </text>
+    </view>
+
+    <text class="mode-desc">{{variantDesc}}</text>
+
+    <view class="diff-grid">
+      <button
+        wx:for="{{availableDiffs}}"
+        wx:key="id"
+        class="diff-pill {{item.id === selectedDifficulty ? 'is-active' : ''}}"
+        data-diff="{{item.id}}"
+        bindtap="onSelectDiff"
+      >
+        {{item.label}}
+      </button>
+    </view>
+
+    <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onStartLevel">
+      开始第 {{displayLevel}} 关（{{activeDiffLabel}}）
+    </button>
+  </view>
+
+  <view class="stats-strip">
+    <view class="card stat-tile">
+      <text class="stat-num">{{statsView.totalWins}}</text>
+      <text class="stat-lbl">总胜局</text>
+    </view>
+    <view class="card stat-tile">
+      <text class="stat-num">{{statsView.bestStreak}}</text>
+      <text class="stat-lbl">最高连胜</text>
+    </view>
+    <view class="card stat-tile">
+      <text class="stat-num">{{statsView.zeroMistakeWins}}</text>
+      <text class="stat-lbl">零失误</text>
+    </view>
+    <view class="card stat-tile">
+      <text class="stat-num">{{statsView.bestTimeText}}</text>
+      <text class="stat-lbl">最快纪录</text>
+    </view>
+  </view>
+
+  <!-- Daily Calendar Modal -->
+  <view wx:if="{{showCalendar}}" class="modal-backdrop" bindtap="onCloseCalendar">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">{{calendarYear}} 年 {{calendarMonth}} 月每日挑战</text>
+        <button class="modal-close" bindtap="onCloseCalendar">×</button>
+      </view>
+      <text class="text-muted">点击本月任意已解锁日期即可补卡，每日同一逻辑种子。</text>
+      <view class="calendar-grid">
+        <text class="cal-dow" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
+        <view wx:for="{{calendarBlanks}}" wx:key="*this"></view>
+        <button
+          wx:for="{{calendarDays}}"
+          wx:key="key"
+          class="cal-day {{item.done ? 'is-done' : ''}} {{item.isToday ? 'is-today' : ''}} {{item.isFuture ? 'is-future' : ''}}"
+          disabled="{{item.isFuture}}"
+          data-date="{{item.key}}"
+          bindtap="onStartDaily"
+        >
+          <text>{{item.day}}</text>
+          <text wx:if="{{item.done}}" class="cal-check">✓</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Settings & Sync Modal -->
+  <view wx:if="{{showSettings}}" class="modal-backdrop" bindtap="onCloseSettings">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">主题、偏好与跨端同步</text>
+        <button class="modal-close" bindtap="onCloseSettings">×</button>
+      </view>
+
+      <view>
+        <text class="field-label">视觉皮肤（实时切换）</text>
+        <view class="diff-grid">
+          <button
+            wx:for="{{themes}}"
+            wx:key="id"
+            class="diff-pill {{item.id === theme ? 'is-active' : ''}}"
+            data-theme="{{item.id}}"
+            bindtap="onSelectTheme"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <view class="check-row">
+        <text>按键轻触震动反馈</text>
+        <switch checked="{{account.hapticEnabled !== false}}" color="#C86D5B" data-key="hapticEnabled" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>3 次失误上限（关闭即无限试错）</text>
+        <switch checked="{{account.mistakeLimitEnabled !== false}}" color="#C86D5B" data-key="mistakeLimitEnabled" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>填数时自动清除冲突笔记</text>
+        <switch checked="{{account.autoRemoveNotes !== false}}" color="#C86D5B" data-key="autoRemoveNotes" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>高亮相同数字及对应候选数</text>
+        <switch checked="{{account.highlightSameDigits !== false}}" color="#C86D5B" data-key="highlightSameDigits" bindchange="onToggleSetting" />
+      </view>
+
+      <view class="divider"></view>
+
+      <view>
+        <text class="field-label">一键同步码（与网页版完全互通）</text>
+        <textarea class="sync-textarea" value="{{syncCode}}" disabled="true" maxlength="-1" />
+        <view class="sync-btn-row">
+          <button class="btn-secondary sync-half" bindtap="onCopySyncCode">复制同步码</button>
+          <button class="btn-secondary sync-half" bindtap="onOpenImport">导入同步码</button>
+        </view>
+      </view>
+
+      <button class="btn-secondary switch-acc-btn" bindtap="onSwitchAccount">
+        切换 / 退出当前玩家 ({{account.name}})
+      </button>
+    </view>
+  </view>
+
+  <!-- Import Sync Modal -->
+  <view wx:if="{{showImportModal}}" class="modal-backdrop" bindtap="onCloseImport">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">导入进度同步码</text>
+        <button class="modal-close" bindtap="onCloseImport">×</button>
+      </view>
+      <text class="text-muted">粘贴此前导出的 XY1-... 同步码，即可恢复关卡数、每日打卡和统计。</text>
+      <textarea
+        class="sync-textarea"
+        placeholder="在此粘贴 XY1- 开头的同步码..."
+        value="{{importCode}}"
+        bindinput="onInputImportCode"
+        maxlength="4096"
+      />
+      <view wx:if="{{importNeedPin}}">
+        <text class="field-label">原账号口令（覆盖受口令保护的同名档案需验证）</text>
+        <input
+          class="text-input"
+          password="true"
+          maxlength="12"
+          placeholder="请输入原口令"
+          value="{{importPin}}"
+          bindinput="onInputImportPin"
+        />
+      </view>
+      <text wx:if="{{importError}}" class="error-text">{{importError}}</text>
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onConfirmImport">
+        校验并恢复进度
+      </button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,115 @@
+.login-page {
+  padding: 40rpx 36rpx 56rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32rpx;
+}
+
+.brand-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14rpx;
+}
+
+.emblem {
+  width: 132rpx;
+  height: 132rpx;
+  padding: 16rpx;
+  border-radius: 36rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--cell-border);
+  box-shadow: 0 14rpx 34rpx rgba(60, 44, 34, 0.1);
+}
+
+.emblem-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6rpx;
+}
+
+.em-cell {
+  border-radius: 8rpx;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.em-muted {
+  color: var(--ink-muted);
+}
+
+.em-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.brand-title {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 56rpx;
+  font-weight: 700;
+  letter-spacing: 6rpx;
+}
+
+.brand-subtitle {
+  font-size: 25rpx;
+  color: var(--ink-muted);
+}
+
+.login-card {
+  padding: 36rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.saved-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: var(--bg-soft);
+  border: 2rpx solid var(--cell-border);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.chip-badge {
+  padding: 2rpx 10rpx;
+  font-size: 19rpx;
+}
+
+.honor-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6rpx;
+}
+
+.import-btn {
+  height: 62rpx;
+  padding: 0 22rpx;
+  font-size: 23rpx;
+}

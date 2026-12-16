@@ -1,0 +1,306 @@
+.home-page {
+  padding: 26rpx 28rpx 44rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.home-greeting-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.home-brand-mini {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: var(--ink-subtle);
+}
+
+.home-greeting-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.home-greeting {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background: var(--surface);
+  border: 2rpx solid var(--cell-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.resume-card {
+  padding: 26rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.resume-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  flex: 1;
+}
+
+.resume-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.resume-sub {
+  font-size: 23rpx;
+  color: var(--ink-muted);
+}
+
+.resume-btn {
+  width: 144rpx;
+  height: 72rpx;
+  font-size: 27rpx;
+  flex-shrink: 0;
+}
+
+.daily-card {
+  padding: 26rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.daily-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+}
+
+.daily-date-box {
+  width: 86rpx;
+  height: 86rpx;
+  border-radius: 22rpx;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.daily-date-month {
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.daily-date-day {
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.daily-actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.daily-go-btn {
+  height: 68rpx;
+  padding: 0 24rpx;
+  font-size: 25rpx;
+  white-space: nowrap;
+}
+
+.mode-card {
+  padding: 28rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10rpx;
+  padding: 8rpx;
+  border-radius: 24rpx;
+  background: var(--bg-soft);
+}
+
+.mode-tab {
+  height: 64rpx;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-tab.is-active {
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.06);
+}
+
+.mode-desc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mode-level-title {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.mode-desc {
+  font-size: 24rpx;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.diff-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.diff-pill {
+  flex: 1 1 auto;
+  min-width: 112rpx;
+  height: 64rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  background: var(--bg);
+  border: 2rpx solid var(--cell-border);
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diff-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14rpx;
+}
+
+.stat-tile {
+  padding: 20rpx 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.stat-num {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.stat-lbl {
+  font-size: 21rpx;
+  color: var(--ink-muted);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10rpx;
+  text-align: center;
+}
+
+.cal-dow {
+  font-size: 22rpx;
+  color: var(--ink-subtle);
+  padding-bottom: 6rpx;
+}
+
+.cal-day {
+  height: 78rpx;
+  border-radius: 18rpx;
+  background: var(--bg);
+  border: 2rpx solid var(--cell-border);
+  font-size: 25rpx;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.cal-day.is-today {
+  border-color: var(--accent);
+}
+
+.cal-day.is-done {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent);
+}
+
+.cal-day.is-future {
+  opacity: 0.35;
+}
+
+.cal-check {
+  font-size: 18rpx;
+}
+
+.sync-btn-row {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 14rpx;
+}
+
+.sync-half {
+  flex: 1;
+}
+
+.switch-acc-btn {
+  color: var(--error);
+}

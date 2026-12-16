@@ -1,0 +1,123 @@
+<view class="page theme-{{theme}} login-page">
+  <view class="brand-hero">
+    <view class="emblem">
+      <view class="emblem-grid">
+        <view class="em-cell"><text>3</text></view>
+        <view class="em-cell"></view>
+        <view class="em-cell"><text class="em-muted">9</text></view>
+        <view class="em-cell"></view>
+        <view class="em-cell em-accent"><text>小</text></view>
+        <view class="em-cell"></view>
+        <view class="em-cell"><text class="em-muted">7</text></view>
+        <view class="em-cell"></view>
+        <view class="em-cell"><text>1</text></view>
+      </view>
+    </view>
+    <text class="brand-title">小于数独</text>
+    <text class="brand-subtitle">献给闯过 3000 关的逻辑收藏家</text>
+    <text wx:if="{{pendingChallenge}}" class="pill pill-accent" style="margin-top: 8rpx;">
+      收到 {{pendingChallenge.from || '好友'}} 的同题挑战，登录后立即开局
+    </text>
+  </view>
+
+  <view class="card login-card">
+    <view wx:if="{{accounts.length > 0}}">
+      <text class="field-label">快捷进入已有档案</text>
+      <view class="saved-accounts">
+        <button
+          wx:for="{{accounts}}"
+          wx:key="id"
+          class="account-chip"
+          data-id="{{item.id}}"
+          bindtap="onQuickLogin"
+        >
+          <text>{{item.name}}</text>
+          <text wx:if="{{item.honorStart3000}}" class="pill pill-gold chip-badge">3000+</text>
+        </button>
+      </view>
+      <view class="divider" style="margin-top: 22rpx;"></view>
+    </view>
+
+    <view>
+      <text class="field-label">玩家昵称</text>
+      <input
+        class="text-input"
+        type="text"
+        maxlength="16"
+        placeholder="输入昵称（例如：小于）"
+        value="{{name}}"
+        bindinput="onInputName"
+      />
+    </view>
+
+    <view>
+      <text class="field-label">专属口令（可选 · 用于简单保护本地进度）</text>
+      <input
+        class="text-input"
+        password="true"
+        maxlength="12"
+        placeholder="留空表示免密直接进入"
+        value="{{pin}}"
+        bindinput="onInputPin"
+      />
+    </view>
+
+    <view class="check-row">
+      <text class="honor-text">开启 3000+ 关大师荣耀（经典从第 3001 关接续）</text>
+      <switch checked="{{honorStart3000}}" color="#C86D5B" bindchange="onToggleHonor" />
+    </view>
+
+    <text wx:if="{{loginError}}" class="error-text">{{loginError}}</text>
+
+    <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onSubmitLogin">
+      进入小于数独
+    </button>
+
+    <view class="login-footer">
+      <button class="btn-secondary import-btn" bindtap="onOpenImport">
+        导入同步码恢复进度
+      </button>
+      <view class="theme-dots">
+        <view
+          wx:for="{{themes}}"
+          wx:key="id"
+          class="theme-dot dot-{{item.id}} {{item.id === theme ? 'is-active' : ''}}"
+          data-theme="{{item.id}}"
+          bindtap="onSelectTheme"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showImportModal}}" class="modal-backdrop" bindtap="onCloseImport">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">导入进度同步码</text>
+        <button class="modal-close" bindtap="onCloseImport">×</button>
+      </view>
+      <text class="text-muted">粘贴此前导出的 XY1-... 同步码（网页版与小程序完全通用）。</text>
+      <textarea
+        class="sync-textarea"
+        placeholder="在此粘贴 XY1- 开头的同步码..."
+        value="{{importCode}}"
+        bindinput="onInputImportCode"
+        maxlength="4096"
+      />
+      <view wx:if="{{importNeedPin}}">
+        <text class="field-label">原账号口令（覆盖受口令保护的同名档案需验证）</text>
+        <input
+          class="text-input"
+          password="true"
+          maxlength="12"
+          placeholder="请输入原口令"
+          value="{{importPin}}"
+          bindinput="onInputImportPin"
+        />
+      </view>
+      <text wx:if="{{importError}}" class="error-text">{{importError}}</text>
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onConfirmImport">
+        校验并恢复进度
+      </button>
+    </view>
+  </view>
+</view>

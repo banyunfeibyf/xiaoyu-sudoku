@@ -1,0 +1,254 @@
+<view class="page theme-{{theme}} game-page">
+  <!-- Top Bar -->
+  <view class="game-topbar">
+    <button class="icon-btn" bindtap="onBackHome">‹</button>
+    <view class="game-title-group">
+      <text class="game-title-main">{{variantLabel}}</text>
+      <text class="game-title-sub">{{subLabel}}</text>
+    </view>
+    <view class="game-metrics">
+      <view class="metric-badge {{mistakesWarn ? 'is-warn' : ''}}">
+        <text>失误 {{mistakesText}}</text>
+      </view>
+      <button class="metric-badge" bindtap="onTogglePause">
+        <text>⏸ {{timerText}}</text>
+      </button>
+      <button class="icon-btn" bindtap="onOpenMoreTools">···</button>
+    </view>
+  </view>
+
+  <!-- Context Strip -->
+  <view class="context-strip">
+    <view wx:if="{{contextMode === 'hint' && hintView}}" class="info-banner is-hint">
+      <view class="hint-head">
+        <text class="hint-title">{{hintView.titleZh}}</text>
+        <view class="hint-actions">
+          <button wx:if="{{hintView.actionLabel}}" class="mini-btn" bindtap="onApplyHint">{{hintView.actionLabel}}</button>
+          <button class="mini-btn ghost" bindtap="onDismissHint">收起</button>
+        </view>
+      </view>
+      <text class="hint-body">{{hintView.explanationZh}}</text>
+    </view>
+
+    <view wx:elif="{{contextMode === 'failed'}}" class="info-banner is-danger">
+      <text class="danger-label">失误已达 3 次</text>
+      <view class="hint-actions">
+        <button class="mini-btn" bindtap="onReviveUndo">撤销继续</button>
+        <button class="mini-btn ghost" bindtap="onReviveUnlimited">无限试错</button>
+      </view>
+    </view>
+
+    <view wx:elif="{{contextMode === 'wrong'}}" class="info-banner is-danger">
+      <text class="danger-sub">{{contextText}}</text>
+      <button class="mini-btn ghost" bindtap="onErase">擦除</button>
+    </view>
+
+    <view wx:elif="{{contextMode === 'killer' && killerInfo}}" class="info-banner">
+      <text class="banner-text">虚线笼和 {{killerInfo.sum}} · {{killerInfo.statusText}}</text>
+      <button wx:if="{{killerInfo.empty > 0 && killerInfo.empty <= 4}}" class="mini-btn" bindtap="onOpenKillerCombos">和值拆分</button>
+      <button wx:else class="mini-btn ghost" open-type="share">分享同题</button>
+    </view>
+
+    <view wx:elif="{{contextMode === 'challenge'}}" class="info-banner">
+      <text class="banner-text">{{contextText}}</text>
+      <button class="mini-btn ghost" open-type="share">转发</button>
+    </view>
+
+    <view wx:else class="info-banner">
+      <text class="text-muted banner-text">{{contextText}}</text>
+      <button class="mini-btn ghost" open-type="share">情侣同题</button>
+    </view>
+  </view>
+
+  <!-- 9x9 Board -->
+  <view class="board-stage">
+    <view class="board-frame">
+      <view class="sudoku-grid">
+        <view
+          wx:for="{{cells}}"
+          wx:key="idx"
+          class="sudoku-cell {{item.boxRight ? 'box-right' : ''}} {{item.boxBottom ? 'box-bottom' : ''}} {{item.isDiag ? 'is-diag' : ''}} {{item.isPeer ? 'is-peer' : ''}} {{item.isSameDigit ? 'is-same-digit' : ''}} {{item.isHintEvidence ? 'is-hint-evidence' : ''}} {{item.isHintTarget ? 'is-hint-target' : ''}} {{item.isSelected ? 'is-selected' : ''}} {{item.isError ? 'is-error' : ''}} {{item.isConflictPeer ? 'is-conflict-peer' : ''}} {{item.isPulse ? 'is-pulse' : ''}} {{item.isGiven ? 'is-given' : ''}} {{item.isEntry ? 'is-entry' : ''}} {{item.cageSum ? 'has-cage-sum' : ''}}"
+          data-idx="{{item.idx}}"
+          bindtap="onCellTap"
+        >
+          <!-- Killer inset dashed border -->
+          <view wx:if="{{item.cageClass}}" class="cage-box {{item.cageClass}}"></view>
+          <text wx:if="{{item.cageSum}}" class="cage-sum">{{item.cageSum}}</text>
+
+          <text wx:if="{{item.val > 0}}" class="cell-value">{{item.val}}</text>
+
+          <view wx:if="{{item.showNotes}}" class="notes-grid">
+            <text
+              wx:for="{{item.noteCells}}"
+              wx:for-item="n"
+              wx:key="d"
+              class="note-digit {{n.match ? 'is-note-match' : ''}}"
+            >{{n.show ? n.d : ''}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{isPaused}}" class="pause-curtain">
+        <text class="pause-title">已暂停思考</text>
+        <text class="text-muted">计时器已静止 · 盘面内容已保护</text>
+        <button class="btn-primary pause-resume-btn" bindtap="onTogglePause">继续解题</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Action Bar & 1-9 Numpad -->
+  <view class="game-controls">
+    <view class="action-bar">
+      <button class="action-btn" bindtap="onUndo">
+        <text class="action-icon">↶</text>
+        <text>撤销</text>
+      </button>
+      <button class="action-btn" bindtap="onErase">
+        <text class="action-icon">⌫</text>
+        <text>擦除</text>
+      </button>
+      <button class="action-btn {{notesMode ? 'is-active' : ''}}" bindtap="onToggleNotes">
+        <text class="action-icon">✎</text>
+        <text>笔记</text>
+        <text wx:if="{{notesMode}}" class="action-badge">ON</text>
+      </button>
+      <button class="action-btn {{fastMode ? 'is-active' : ''}}" bindtap="onToggleFast">
+        <text class="action-icon">⚡</text>
+        <text>连点</text>
+        <text wx:if="{{fastMode}}" class="action-badge">ON</text>
+      </button>
+      <button class="action-btn" bindtap="onSmartHint">
+        <text class="action-icon">💡</text>
+        <text>提示</text>
+      </button>
+    </view>
+
+    <view class="numpad">
+      <button
+        wx:for="{{numKeys}}"
+        wx:key="d"
+        class="num-key {{item.isDone ? 'is-done' : ''}} {{item.isLocked ? 'is-locked' : ''}}"
+        data-digit="{{item.d}}"
+        bindtap="onNumTap"
+      >
+        <text class="num-main">{{item.d}}</text>
+        <text class="num-rem">{{item.remText}}</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- Killer Combos Modal -->
+  <view wx:if="{{showKillerCombos}}" class="modal-backdrop" bindtap="onCloseKillerCombos">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">杀手笼和值拆分 · 目标 {{killerCombosData.targetSum}}</text>
+        <button class="modal-close" bindtap="onCloseKillerCombos">×</button>
+      </view>
+      <text class="text-muted">
+        剩余 {{killerCombosData.emptyCount}} 格需凑 {{killerCombosData.remSum}} {{killerCombosData.usedText}}：
+      </text>
+      <view class="combo-chips">
+        <text wx:for="{{killerCombosData.combos}}" wx:key="*this" class="combo-chip">{{item}}</text>
+        <text wx:if="{{killerCombosData.combos.length === 0}}" class="error-text">当前已填数字下无合法拆分，请检查笼内数字。</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- More Tools Modal -->
+  <view wx:if="{{showMoreModal}}" class="modal-backdrop" bindtap="onCloseMoreTools">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">本局辅助工具</text>
+        <button class="modal-close" bindtap="onCloseMoreTools">×</button>
+      </view>
+      <button class="btn-secondary tool-row-btn" bindtap="onAutoFillNotes">✎ 一键生成全部合法候选数（高难局推荐）</button>
+      <button class="btn-secondary tool-row-btn" open-type="share">♡ 微信发送同题 PK 给 TA</button>
+      <button class="btn-secondary tool-row-btn" bindtap="onOpenSettingsFromGame">◐ 切换纸质/深色护眼主题与设置</button>
+      <button class="btn-secondary tool-row-btn danger-txt" bindtap="onRestartGame">↺ 重新开始当前棋局（{{gameSeed}}）</button>
+    </view>
+  </view>
+
+  <!-- Quick Settings Modal -->
+  <view wx:if="{{showSettingsModal}}" class="modal-backdrop" bindtap="onCloseSettingsFromGame">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">主题与偏好设置</text>
+        <button class="modal-close" bindtap="onCloseSettingsFromGame">×</button>
+      </view>
+      <view class="diff-grid">
+        <button
+          wx:for="{{themes}}"
+          wx:key="id"
+          class="diff-pill {{item.id === theme ? 'is-active' : ''}}"
+          data-theme="{{item.id}}"
+          bindtap="onSelectTheme"
+        >{{item.name}}</button>
+      </view>
+      <view class="check-row">
+        <text>按键轻触震动反馈</text>
+        <switch checked="{{account.hapticEnabled !== false}}" color="#C86D5B" data-key="hapticEnabled" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>3 次失误上限（关闭即无限试错）</text>
+        <switch checked="{{account.mistakeLimitEnabled !== false}}" color="#C86D5B" data-key="mistakeLimitEnabled" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>填数时自动清除冲突笔记</text>
+        <switch checked="{{account.autoRemoveNotes !== false}}" color="#C86D5B" data-key="autoRemoveNotes" bindchange="onToggleSetting" />
+      </view>
+      <view class="check-row">
+        <text>高亮相同数字及对应候选数</text>
+        <switch checked="{{account.highlightSameDigits !== false}}" color="#C86D5B" data-key="highlightSameDigits" bindchange="onToggleSetting" />
+      </view>
+    </view>
+  </view>
+
+  <!-- Locked Game Over Recovery Modal -->
+  <view wx:if="{{showGameOverModal}}" class="modal-backdrop">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-center-head">
+        <text class="modal-title" style="font-size: 38rpx;">本局失误已达 3 次</text>
+        <text class="text-muted">可直接撤销刚才那步错格继续，或关闭上限开启无限试错。</text>
+      </view>
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onReviveUndo">撤销刚才的错格并继续</button>
+      <button class="btn-secondary" bindtap="onReviveUnlimited">关闭 3 次上限，无限试错继续</button>
+      <view class="modal-half-row">
+        <button class="btn-secondary modal-half" bindtap="onRestartGame">重开本局</button>
+        <button class="btn-secondary modal-half" bindtap="onBackHome">返回首页</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Victory Modal -->
+  <view wx:if="{{showVictoryModal && victoryView}}" class="modal-backdrop" bindtap="onDismissVictoryBackdrop">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-center-head">
+        <text class="pill pill-gold">{{victoryView.isNewBest ? '新个人最快纪录 ✦' : '完美破解 ✦'}}</text>
+        <text class="modal-title" style="font-size: 42rpx;">{{victoryView.title}}</text>
+        <text wx:if="{{victoryView.challengeCompare}}" class="pill pill-accent">{{victoryView.challengeCompare}}</text>
+      </view>
+
+      <view class="victory-stats-grid">
+        <view class="victory-stat">
+          <text class="vstat-num">{{victoryView.timeText}}</text>
+          <text class="vstat-lbl">用时</text>
+        </view>
+        <view class="victory-stat">
+          <text class="vstat-num">{{victoryView.mistakes}}</text>
+          <text class="vstat-lbl">失误</text>
+        </view>
+        <view class="victory-stat">
+          <text class="vstat-num">{{victoryView.hintsUsed}}</text>
+          <text class="vstat-lbl">提示</text>
+        </view>
+      </view>
+
+      <view class="modal-half-row">
+        <button class="btn-secondary modal-half" open-type="share">挑战 TA</button>
+        <button class="btn-secondary modal-half" bindtap="onBackHome">返回首页</button>
+      </view>
+      <button wx:if="{{isDaily}}" class="btn-primary" hover-class="btn-primary-hover" bindtap="onOpenCalendarAfterWin">查看每日挑战日历</button>
+      <button wx:else class="btn-primary" hover-class="btn-primary-hover" bindtap="onNextLevel">继续下一关</button>
+    </view>
+  </view>
+</view>
