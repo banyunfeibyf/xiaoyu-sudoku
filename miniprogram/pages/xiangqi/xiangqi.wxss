@@ -1,0 +1,515 @@
+.xq-page {
+  padding: 20rpx 22rpx 42rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.xq-hud {
+  padding: 20rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.xq-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.xq-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.xq-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.xq-title {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.xq-turn-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.xq-turn-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+}
+
+.xq-turn-dot.is-red {
+  background: #B93A2B;
+  box-shadow: 0 0 0 4rpx rgba(185, 58, 43, 0.2);
+}
+
+.xq-turn-dot.is-black {
+  background: #2C2926;
+  box-shadow: 0 0 0 4rpx rgba(44, 41, 38, 0.2);
+}
+
+.theme-midnight .xq-turn-dot.is-black {
+  background: #D6D0C6;
+}
+
+.xq-turn-text {
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.xq-move-count {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+}
+
+.xq-campaign-link {
+  height: 62rpx;
+  padding: 0 20rpx;
+  font-size: 23rpx;
+  border-radius: 18rpx;
+  border: 2rpx solid rgba(199, 144, 60, 0.4);
+  background: var(--gold-soft);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.xq-banner {
+  padding: 12rpx 18rpx;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.xq-banner.is-check {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.xq-banner.is-win {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.xq-toast {
+  padding: 10rpx 16rpx;
+  border-radius: 14rpx;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 23rpx;
+}
+
+.xq-intel-card {
+  padding: 16rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.xq-intel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.xq-intel-title {
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.xq-intel-counts {
+  font-size: 21rpx;
+  color: var(--ink-muted);
+}
+
+.xq-intel-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.xq-chip-lead {
+  font-size: 21rpx;
+  color: var(--ink-muted);
+}
+
+/* Pure WXSS Wood-Paper Chessboard */
+.xq-board-shell {
+  display: flex;
+  justify-content: center;
+  padding: 10rpx;
+  border-radius: 26rpx;
+  background: #DFCEAF;
+  border: 3rpx solid #9D8664;
+  box-shadow: 0 12rpx 28rpx rgba(48, 36, 22, 0.14);
+}
+
+.theme-midnight .xq-board-shell {
+  background: #27221B;
+  border-color: #5C4F3D;
+}
+
+.xq-board {
+  position: relative;
+  background: #EFE2CA;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.theme-midnight .xq-board {
+  background: #2D2720;
+}
+
+.xq-river-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44rpx;
+  margin-top: -22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 40rpx;
+  pointer-events: none;
+  z-index: 2;
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 24rpx;
+  letter-spacing: 6rpx;
+  color: rgba(110, 88, 60, 0.72);
+}
+
+.theme-midnight .xq-river-label {
+  color: rgba(214, 198, 170, 0.56);
+}
+
+.xq-grid {
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 3;
+}
+
+.xq-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xq-cell.is-palace {
+  background: rgba(164, 130, 86, 0.08);
+}
+
+.xq-cell.is-fog {
+  background: rgba(34, 42, 48, 0.34);
+}
+
+.theme-midnight .xq-cell.is-fog {
+  background: rgba(8, 10, 14, 0.58);
+}
+
+/* Horizontal Grid Line */
+.xq-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2rpx;
+  margin-top: -1rpx;
+  background: rgba(120, 96, 68, 0.58);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.xq-cell.edge-left::before {
+  left: 50%;
+}
+
+.xq-cell.edge-right::before {
+  right: 50%;
+}
+
+/* Vertical Grid Line */
+.xq-cell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2rpx;
+  margin-left: -1rpx;
+  background: rgba(120, 96, 68, 0.58);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.xq-cell.edge-top::after {
+  top: 50%;
+}
+
+.xq-cell.edge-bottom::after {
+  bottom: 50%;
+}
+
+/* Open River Channel for inner columns */
+.xq-cell.river-top:not(.edge-left):not(.edge-right)::after {
+  bottom: 50%;
+}
+
+.xq-cell.river-bottom:not(.edge-left):not(.edge-right)::after {
+  top: 50%;
+}
+
+.theme-midnight .xq-cell::before,
+.theme-midnight .xq-cell::after {
+  background: rgba(182, 160, 128, 0.38);
+}
+
+.xq-cell.last-from {
+  box-shadow: inset 0 0 0 3rpx rgba(199, 144, 60, 0.55);
+}
+
+.xq-cell.last-to {
+  box-shadow: inset 0 0 0 4rpx rgba(212, 152, 54, 0.88);
+}
+
+.xq-stone {
+  position: relative;
+  z-index: 4;
+  border-radius: 10rpx;
+  background: #5B6358;
+  color: #EAE4D7;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.25);
+}
+
+/* Carved Xiangqi Pieces */
+.xq-piece {
+  position: relative;
+  z-index: 5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Songti SC", serif;
+  font-weight: 800;
+  background: #FCF5E5;
+  border: 3rpx solid #9D7F57;
+  box-shadow: 0 4rpx 10rpx rgba(36, 24, 14, 0.28), inset 0 2rpx 4rpx rgba(255, 255, 255, 0.8);
+}
+
+.xq-piece.side-red {
+  color: #AE2C20;
+  border-color: #C76A58;
+}
+
+.xq-piece.side-black {
+  color: #202328;
+  border-color: #6B655D;
+}
+
+.xq-piece.is-hidden-piece {
+  background: #363C42;
+  color: #E7DFD2;
+  border-color: #7D8994;
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.35);
+}
+
+.xq-piece.is-own-disguise {
+  box-shadow: 0 0 0 4rpx #3A82B5, 0 4rpx 10rpx rgba(36, 24, 14, 0.28);
+}
+
+.xq-piece.is-selected {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 5rpx var(--accent), 0 8rpx 16rpx rgba(0, 0, 0, 0.3);
+}
+
+.xq-piece.is-king-check {
+  box-shadow: 0 0 0 6rpx #D83A3A, 0 6rpx 14rpx rgba(216, 58, 58, 0.45);
+}
+
+.xq-legal-dot {
+  position: relative;
+  z-index: 6;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #2C8C68;
+  box-shadow: 0 0 0 4rpx rgba(44, 140, 104, 0.24);
+}
+
+.xq-capture-ring {
+  position: absolute;
+  top: 4rpx;
+  right: 4rpx;
+  bottom: 4rpx;
+  left: 4rpx;
+  border-radius: 50%;
+  border: 5rpx solid #D64040;
+  z-index: 7;
+  pointer-events: none;
+}
+
+/* Pass-and-Play Privacy Curtain */
+.xq-veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  background: rgba(24, 24, 28, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36rpx;
+}
+
+.xq-veil-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18rpx;
+}
+
+.xq-veil-title {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #FAF6F0;
+}
+
+.xq-veil-desc {
+  font-size: 25rpx;
+  color: #C8C1B6;
+  line-height: 1.5;
+}
+
+.xq-veil-btn {
+  width: 360rpx;
+  margin-top: 8rpx;
+}
+
+.xq-hint {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-muted);
+}
+
+.xq-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  gap: 12rpx;
+}
+
+.xq-act-btn {
+  height: 76rpx;
+  font-size: 26rpx;
+  padding: 0 12rpx;
+  border-radius: 20rpx;
+}
+
+.xq-act-btn.is-disabled {
+  opacity: 0.42;
+}
+
+.xq-setup-btn {
+  font-size: 26rpx;
+}
+
+.xq-log-card {
+  padding: 20rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.xq-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.xq-log-item {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  font-family: Menlo, monospace;
+}
+
+/* Setup Sheet Helpers */
+.xq-opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10rpx;
+}
+
+.xq-opt-card {
+  padding: 16rpx;
+  border-radius: 18rpx;
+  background: var(--bg);
+  border: 2rpx solid var(--cell-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4rpx;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.xq-opt-card.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.xq-opt-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xq-opt-name {
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+.xq-opt-dim {
+  font-size: 20rpx;
+  color: var(--ink-muted);
+}
+
+.xq-opt-short {
+  font-size: 20rpx;
+  color: var(--ink-muted);
+}
+
+.xq-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.xq-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+}

@@ -42,6 +42,8 @@ Page({
     todayDoneText: '',
     todayDone: false,
     resumeInfo: null,
+    hasXiangqiSave: false,
+    hasCampaignSave: false,
     showCalendar: false,
     calendarYear: 2026,
     calendarMonth: 12,
@@ -106,9 +108,20 @@ Page({
       };
     }
 
+    let hasXiangqiSave = false;
+    let hasCampaignSave = false;
+    if (typeof wx !== 'undefined' && typeof wx.getStorageSync === 'function') {
+      try {
+        hasXiangqiSave = Boolean(wx.getStorageSync('xiaoyu_xiangqi_save_v1'));
+        hasCampaignSave = Boolean(wx.getStorageSync('xiaoyu_campaign_save_v1'));
+      } catch (_) {}
+    }
+
     this.setData({
       theme: account.theme,
       account,
+      hasXiangqiSave,
+      hasCampaignSave,
       selectedDifficulty: activeDiffObj.id,
       availableDiffs,
       variantDesc: VARIANT_DESCS[v],
@@ -170,6 +183,14 @@ Page({
 
   onResumeGame() {
     wx.navigateTo({ url: '/pages/game/game?resume=1' });
+  },
+
+  onOpenXiangqi() {
+    wx.navigateTo({ url: '/pages/xiangqi/xiangqi' });
+  },
+
+  onOpenCampaign() {
+    wx.navigateTo({ url: '/pages/campaign/campaign' });
   },
 
   onStartDaily(e) {

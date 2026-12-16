@@ -1,0 +1,181 @@
+<view class="page theme-{{theme}} cp-page">
+  <!-- Campaign Header -->
+  <view class="card cp-hud">
+    <view class="cp-hud-top">
+      <view class="cp-title-wrap">
+        <text class="cp-kicker">{{scenarioSubtitle}} · 第 {{ply}} 手</text>
+        <text class="cp-title">{{scenarioName}}</text>
+      </view>
+      <view class="cp-top-btns">
+        <button class="btn-secondary cp-mini-btn" bindtap="onGoXiangqi">单挑象棋</button>
+        <button class="btn-primary cp-mini-btn cp-pick-btn" hover-class="btn-primary-hover" bindtap="onOpenSetup">14 关战役</button>
+      </view>
+    </view>
+
+    <view class="cp-status-bar {{result ? 'is-result' : turn === 0 ? 'is-player' : 'is-ai'}}">
+      <text class="cp-status-text">{{statusText}}</text>
+    </view>
+
+    <!-- Army Status Pills -->
+    <view class="cp-roster">
+      <view
+        wx:for="{{armiesView}}"
+        wx:key="idx"
+        class="cp-army-pill a-{{item.idx}} {{item.active ? 'is-active' : ''}} {{item.alive === 0 ? 'is-out' : ''}}"
+      >
+        <view class="cp-army-head">
+          <view class="cp-army-dot dot-a{{item.idx}}"></view>
+          <text class="cp-army-name">{{item.name}}</text>
+          <text wx:if="{{item.inCheck}}" class="cp-check-tag">将</text>
+        </view>
+        <text class="cp-army-comp">{{item.alive > 0 ? item.comp : '已退出战场'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 15x16 Tactical Grid (Zero SVG pure WXSS) -->
+  <view class="cp-board-shell">
+    <view
+      class="cp-board"
+      style="width: {{boardWidthRpx}}rpx; height: {{boardHeightRpx}}rpx;"
+    >
+      <view class="cp-grid" style="width: {{boardWidthRpx}}rpx;">
+        <view
+          wx:for="{{cells}}"
+          wx:key="key"
+          class="cp-cell {{item.isRiverBand ? 'is-river-band' : ''}} {{item.isNeutralZone ? 'is-neutral-zone' : ''}} {{item.rockKind ? 'terrain-' + item.rockKind : ''}} {{item.isLast ? 'is-last' : ''}}"
+          style="width: {{cellRpx}}rpx; height: {{cellRpx}}rpx;"
+          data-x="{{item.x}}"
+          data-y="{{item.y}}"
+          bindtap="onTapCell"
+        >
+          <text wx:if="{{item.rockGlyph}}" class="cp-rock-glyph">{{item.rockGlyph}}</text>
+
+          <view
+            wx:if="{{item.pieceGlyph}}"
+            class="cp-piece army-{{item.army}} {{item.isSelected ? 'is-selected' : ''}} {{item.isKingCheck ? 'is-king-check' : ''}}"
+            style="width: {{pieceRpx}}rpx; height: {{pieceRpx}}rpx; font-size: {{fontRpx}}rpx;"
+          >
+            <text>{{item.pieceGlyph}}</text>
+          </view>
+
+          <view wx:if="{{item.isLegal && !item.isCapture}}" class="cp-legal-dot"></view>
+          <view wx:if="{{item.isLegal && item.isCapture}}" class="cp-capture-ring"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <text class="cp-hint">{{hintLine}}</text>
+
+  <!-- Controls -->
+  <view class="cp-actions">
+    <button class="btn-secondary cp-act-btn" disabled="{{result}}" bindtap="onTogglePause">
+      {{paused ? '继续推演' : '暂停电脑'}}
+    </button>
+    <button class="btn-secondary cp-act-btn" bindtap="onRetry">重开本关</button>
+    <button class="btn-primary cp-act-btn" hover-class="btn-primary-hover" bindtap="onOpenSetup">切换关卡/布阵</button>
+  </view>
+
+  <!-- Tactical Guide & Logs -->
+  <view class="card cp-guide-card">
+    <text class="field-label">战地提示</text>
+    <text class="cp-story-text">{{tacticalHint}}</text>
+    <view wx:if="{{logs.length > 0}}" class="cp-log-wrap">
+      <text wx:for="{{logs}}" wx:key="*this" class="cp-log-line">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 14-Scenario Selection Modal -->
+  <view wx:if="{{showSetup}}" class="modal-backdrop" bindtap="onCloseSetup">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">孤山远征 · 14 关全战役</text>
+        <button class="modal-close" bindtap="onCloseSetup">×</button>
+      </view>
+
+      <view>
+        <text class="field-label">经典协同战役（4 关）</text>
+        <view class="cp-map-grid">
+          <button
+            wx:for="{{coreScenarios}}"
+            wx:key="id"
+            class="cp-map-card {{item.id === draftScenario ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftScenario"
+          >
+            <text class="cp-map-name">{{item.name}}</text>
+            <text class="cp-map-sub">{{item.subtitle}}</text>
+          </button>
+        </view>
+      </view>
+
+      <view>
+        <text class="field-label">中土史诗改编（10 关）</text>
+        <view class="cp-map-grid">
+          <button
+            wx:for="{{campaignScenarios}}"
+            wx:key="id"
+            class="cp-map-card {{item.id === draftScenario ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftScenario"
+          >
+            <text class="cp-map-name">{{item.name}}</text>
+            <text class="cp-map-sub">{{item.subtitle}}</text>
+          </button>
+        </view>
+      </view>
+
+      <text class="cp-preview-story">{{draftPreviewDesc}}</text>
+
+      <view>
+        <text class="field-label">我方阵型</text>
+        <view class="cp-pill-grid">
+          <button
+            wx:for="{{formations}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftFormation ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftFormation"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <view>
+        <text class="field-label">盟军协同风格</text>
+        <view class="cp-pill-grid">
+          <button
+            wx:for="{{allyOptions}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftAlly ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftAlly"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <view>
+        <text class="field-label">电脑 AI 难度</text>
+        <view class="cp-pill-grid">
+          <button
+            wx:for="{{difficulties}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftDifficulty ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftDifficulty"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onStartCampaign">
+        升旗出征 · 开始战役
+      </button>
+    </view>
+  </view>
+</view>

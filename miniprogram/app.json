@@ -2,7 +2,9 @@
   "pages": [
     "pages/login/login",
     "pages/home/home",
-    "pages/game/game"
+    "pages/game/game",
+    "pages/xiangqi/xiangqi",
+    "pages/campaign/campaign"
   ],
   "window": {
     "navigationBarTitleText": "小于数独",

@@ -108,6 +108,31 @@
     </view>
   </view>
 
+  <view class="card xq-portal-card">
+    <view class="xq-portal-head">
+      <view class="xq-portal-title-wrap">
+        <text class="xq-portal-kicker">MINI ARCADE · 离线畅玩</text>
+        <text class="xq-portal-title">炮火象棋 · 孤山远征</text>
+      </view>
+      <text class="pill pill-accent">双游戏入口</text>
+    </view>
+    <text class="xq-portal-sub">5 大变体棋盘、迷雾暗子侦察，及 14 关多军协同中土战役</text>
+    <view class="xq-portal-actions">
+      <button class="btn-secondary xq-portal-btn" bindtap="onOpenXiangqi">
+        <view class="xq-btn-inner">
+          <text class="xq-btn-title">炮火对弈</text>
+          <text class="xq-btn-note">{{hasXiangqiSave ? '有存档 · 5 棋盘 4 情报' : '5 大棋盘 · 迷雾暗子'}}</text>
+        </view>
+      </button>
+      <button class="btn-secondary xq-portal-btn xq-btn-campaign" bindtap="onOpenCampaign">
+        <view class="xq-btn-inner">
+          <text class="xq-btn-title">孤山远征</text>
+          <text class="xq-btn-note">{{hasCampaignSave ? '战旗未熄 · 继续征途' : '14 关多军协同战役'}}</text>
+        </view>
+      </button>
+    </view>
+  </view>
+
   <!-- Daily Calendar Modal -->
   <view wx:if="{{showCalendar}}" class="modal-backdrop" bindtap="onCloseCalendar">
     <view class="modal-sheet" catchtap="onNoop">

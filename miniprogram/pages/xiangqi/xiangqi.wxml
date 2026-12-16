@@ -1,0 +1,217 @@
+<view class="page theme-{{theme}} xq-page">
+  <!-- Top HUD -->
+  <view class="card xq-hud">
+    <view class="xq-hud-top">
+      <view class="xq-title-wrap">
+        <view class="xq-title-row">
+          <text class="xq-title">{{variantName}}</text>
+          <text class="pill pill-accent">{{intelLabel}}</text>
+        </view>
+        <view class="xq-turn-row">
+          <view class="xq-turn-dot {{turn === 'black' ? 'is-black' : 'is-red'}}"></view>
+          <text class="xq-turn-text">{{statusText}}</text>
+          <text class="xq-move-count">· 第 {{moveCount + 1}} 手</text>
+        </view>
+      </view>
+      <button class="btn-secondary xq-campaign-link" bindtap="onGoCampaign">孤山远征</button>
+    </view>
+
+    <view wx:if="{{bannerText}}" class="xq-banner {{isOver ? 'is-win' : 'is-check'}}">
+      <text>{{bannerText}}</text>
+    </view>
+    <view wx:if="{{toastText}}" class="xq-toast">
+      <text>{{toastText}}</text>
+    </view>
+  </view>
+
+  <!-- Intel Summary (for Fog/Disguise modes) -->
+  <view wx:if="{{showIntelSummary && intelSummary}}" class="card xq-intel-card">
+    <view class="xq-intel-row">
+      <text class="xq-intel-title">战场情报 · 己方潜伏 {{intelSummary.ownDisguisedTotal}} 枚</text>
+      <text class="xq-intel-counts">敌在场 {{intelSummary.enemyAlive}} · 可见 {{intelSummary.enemyVisible}} · 雾区 {{intelSummary.enemyInFog}}</text>
+    </view>
+    <view wx:if="{{intelPoolChips.length > 0}}" class="xq-intel-chips">
+      <text class="xq-chip-lead">敌暗子残池：</text>
+      <text wx:for="{{intelPoolChips}}" wx:key="*this" class="pill">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- Board Canvas (Zero SVG pure WXSS) -->
+  <view class="xq-board-shell">
+    <view
+      class="xq-board"
+      style="width: {{boardWidthRpx}}rpx; height: {{boardHeightRpx}}rpx;"
+    >
+      <view class="xq-river-label" style="top: {{riverTopRpx}}rpx;">
+        <text>楚 河</text>
+        <text>汉 界</text>
+      </view>
+
+      <view class="xq-grid" style="width: {{boardWidthRpx}}rpx;">
+        <view
+          wx:for="{{cells}}"
+          wx:key="key"
+          class="xq-cell {{item.isTopEdge ? 'edge-top' : ''}} {{item.isBottomEdge ? 'edge-bottom' : ''}} {{item.isLeftEdge ? 'edge-left' : ''}} {{item.isRightEdge ? 'edge-right' : ''}} {{item.isRiverTop ? 'river-top' : ''}} {{item.isRiverBottom ? 'river-bottom' : ''}} {{item.isPalace ? 'is-palace' : ''}} {{item.inFog ? 'is-fog' : ''}} {{item.isLastFrom ? 'last-from' : ''}} {{item.isLastTo ? 'last-to' : ''}}"
+          style="width: {{cellRpx}}rpx; height: {{cellRpx}}rpx;"
+          data-x="{{item.x}}"
+          data-y="{{item.y}}"
+          bindtap="onTapCell"
+        >
+          <view wx:if="{{item.isStone}}" class="xq-stone" style="width: {{pieceRpx}}rpx; height: {{pieceRpx}}rpx;">
+            <text>柱</text>
+          </view>
+
+          <view
+            wx:if="{{item.pieceGlyph}}"
+            class="xq-piece side-{{item.pieceSide}} {{item.isEnemyHidden ? 'is-hidden-piece' : ''}} {{item.isOwnDisguised ? 'is-own-disguise' : ''}} {{item.isSelected ? 'is-selected' : ''}} {{item.isKingCheck ? 'is-king-check' : ''}}"
+            style="width: {{pieceRpx}}rpx; height: {{pieceRpx}}rpx; font-size: {{fontRpx}}rpx;"
+          >
+            <text class="xq-piece-char">{{item.pieceGlyph}}</text>
+          </view>
+
+          <view wx:if="{{item.isLegal && !item.isCapture}}" class="xq-legal-dot"></view>
+          <view wx:if="{{item.isLegal && item.isCapture}}" class="xq-capture-ring"></view>
+        </view>
+      </view>
+
+      <!-- Pass-and-Play Privacy Curtain -->
+      <view wx:if="{{awaitingHandoff}}" class="xq-veil">
+        <view class="xq-veil-box">
+          <text class="xq-veil-title">同屏交接屏蔽</text>
+          <text class="xq-veil-desc">{{handoffText}}</text>
+          <button class="btn-primary xq-veil-btn" hover-class="btn-primary-hover" bindtap="onRevealHandoff">
+            我已接手 · 显示视野
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <text class="xq-hint">{{hintLine}}</text>
+
+  <!-- Action Dock -->
+  <view class="xq-actions">
+    <button class="btn-secondary xq-act-btn {{!canUndo ? 'is-disabled' : ''}}" disabled="{{!canUndo}}" bindtap="onUndo">悔棋</button>
+    <button class="btn-secondary xq-act-btn" bindtap="onFlip">翻转</button>
+    <button class="btn-secondary xq-act-btn" bindtap="onRestart">重开</button>
+    <button class="btn-primary xq-act-btn xq-setup-btn" hover-class="btn-primary-hover" bindtap="onOpenSetup">棋盘与玩法</button>
+  </view>
+
+  <!-- Recent Moves -->
+  <view wx:if="{{recentMoves.length > 0}}" class="card xq-log-card">
+    <text class="field-label">近期着法记录</text>
+    <view class="xq-log-list">
+      <text wx:for="{{recentMoves}}" wx:key="*this" class="xq-log-item">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- Setup Bottom Sheet -->
+  <view wx:if="{{showSetup}}" class="modal-backdrop" bindtap="onCloseSetup">
+    <view class="modal-sheet" catchtap="onNoop">
+      <view class="modal-header">
+        <text class="modal-title">炮火象棋 · 规则与战局设置</text>
+        <button class="modal-close" bindtap="onCloseSetup">×</button>
+      </view>
+
+      <view>
+        <text class="field-label">棋盘变体</text>
+        <view class="xq-opt-grid">
+          <button
+            wx:for="{{variants}}"
+            wx:key="id"
+            class="xq-opt-card {{item.id === draftVariant ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftVariant"
+          >
+            <view class="xq-opt-top">
+              <text class="xq-opt-name">{{item.name}}</text>
+              <text class="xq-opt-dim">{{item.dim}}</text>
+            </view>
+            <text class="xq-opt-short">{{item.short}}</text>
+          </button>
+        </view>
+      </view>
+
+      <view>
+        <text class="field-label">情报规则</text>
+        <view class="xq-pill-grid">
+          <button
+            wx:for="{{intelOptions}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftIntel ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftIntel"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <view class="xq-two-col">
+        <view>
+          <text class="field-label">障碍地形</text>
+          <view class="xq-pill-grid">
+            <button
+              wx:for="{{mapOptions}}"
+              wx:key="id"
+              class="diff-pill {{item.id === draftMap ? 'is-active' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onDraftMap"
+            >
+              {{item.name}}
+            </button>
+          </view>
+        </view>
+        <view>
+          <text class="field-label">对弈模式</text>
+          <view class="xq-pill-grid">
+            <button
+              class="diff-pill {{draftMode === 'ai' ? 'is-active' : ''}}"
+              data-id="ai"
+              bindtap="onDraftMode"
+            >人机</button>
+            <button
+              class="diff-pill {{draftMode === 'human' ? 'is-active' : ''}}"
+              data-id="human"
+              bindtap="onDraftMode"
+            >同屏双人</button>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{draftVariant !== 'classic'}}">
+        <text class="field-label">开局阵型</text>
+        <view class="xq-pill-grid">
+          <button
+            wx:for="{{formationOptions}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftFormation ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftFormation"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <view wx:if="{{draftMode === 'ai'}}">
+        <text class="field-label">电脑棋力</text>
+        <view class="xq-pill-grid">
+          <button
+            wx:for="{{difficulties}}"
+            wx:key="id"
+            class="diff-pill {{item.id === draftDifficulty ? 'is-active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onDraftDifficulty"
+          >
+            {{item.name}}
+          </button>
+        </view>
+      </view>
+
+      <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onApplySetup">
+        应用设置并开新局
+      </button>
+    </view>
+  </view>
+</view>

@@ -18,7 +18,9 @@ test('Mini Program manifest, pages, and WXML integrity checks pass', () => {
   const projCfg = JSON.parse(fs.readFileSync(path.join(MP_ROOT, 'project.config.json'), 'utf8'));
   const appJson = JSON.parse(fs.readFileSync(path.join(MP_ROOT, 'app.json'), 'utf8'));
   assert.equal(projCfg.compileType, 'miniprogram');
-  assert.ok(Array.isArray(appJson.pages) && appJson.pages.length === 3);
+  assert.ok(Array.isArray(appJson.pages) && appJson.pages.length === 5);
+  assert.equal(appJson.pages.includes('pages/xiangqi/xiangqi'), true);
+  assert.equal(appJson.pages.includes('pages/campaign/campaign'), true);
 
   for (const pagePath of appJson.pages) {
     for (const ext of ['.js', '.json', '.wxml', '.wxss']) {
@@ -39,7 +41,10 @@ test('Mini Program manifest, pages, and WXML integrity checks pass', () => {
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(p);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules') continue;
+        walk(p);
+      }
       else if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
         const txt = fs.readFileSync(p, 'utf8');
         assert.equal(txt.includes('../src/'), false, `${p} must be self-contained`);
