@@ -1,0 +1,68 @@
+.gitignore
+  h_ae1ad7dcc0e82b 5-7
+miniprogram/DEPLOY_WECHAT.md
+  h_ae1ad7dcc0e82b 1-40
+miniprogram/app.js
+  h_ae1ad7dcc0e82b 1-5
+miniprogram/app.json
+  h_ae1ad7dcc0e82b 1-16
+miniprogram/app.wxss
+  h_ae1ad7dcc0e82b 1-349
+miniprogram/engine/generator.js
+  h_ae1ad7dcc0e82b 1-397
+miniprogram/engine/logicSolver.js
+  h_ae1ad7dcc0e82b 1-715
+miniprogram/engine/prng.js
+  h_ae1ad7dcc0e82b 1-52
+miniprogram/engine/solver.js
+  h_ae1ad7dcc0e82b 1-323
+miniprogram/engine/syncCode.js
+  h_ae1ad7dcc0e82b 1-152
+miniprogram/pages/game/game.js
+  h_ae1ad7dcc0e82b 1-1042
+miniprogram/pages/game/game.json
+  h_ae1ad7dcc0e82b 1-4
+miniprogram/pages/game/game.wxml
+  h_ae1ad7dcc0e82b 1-254
+miniprogram/pages/game/game.wxss
+  h_ae1ad7dcc0e82b 1-559
+miniprogram/pages/home/home.js
+  h_ae1ad7dcc0e82b 1-295
+miniprogram/pages/home/home.json
+  h_ae1ad7dcc0e82b 1-4
+miniprogram/pages/home/home.wxml
+  h_ae1ad7dcc0e82b 1-226
+miniprogram/pages/home/home.wxss
+  h_ae1ad7dcc0e82b 1-306
+miniprogram/pages/login/login.js
+  h_ae1ad7dcc0e82b 1-143
+miniprogram/pages/login/login.json
+  h_ae1ad7dcc0e82b 1-4
+miniprogram/pages/login/login.wxml
+  h_ae1ad7dcc0e82b 1-123
+miniprogram/pages/login/login.wxss
+  h_ae1ad7dcc0e82b 1-115
+miniprogram/project.config.json
+  h_ae1ad7dcc0e82b 1-27
+miniprogram/scripts/upload.mjs
+  h_ae1ad7dcc0e82b 1-70
+miniprogram/sitemap.json
+  h_ae1ad7dcc0e82b 1-9
+miniprogram/utils/store.js
+  h_ae1ad7dcc0e82b 1-452
+miniprogram/utils/themes.js
+  h_ae1ad7dcc0e82b 1-52
+tests/miniprogram.test.mjs
+  h_ae1ad7dcc0e82b 1-358
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "f5cebfa9b3e1e73044bbfc83c4a565c7118d87bc",
+  "prompts": {},
+  "humans": {
+    "h_ae1ad7dcc0e82b": {
+      "author": "banyunfei <banyunfei.byf@antgroup.com>"
+    }
+  }
+}
